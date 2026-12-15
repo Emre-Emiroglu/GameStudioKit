@@ -4,9 +4,9 @@ GameStudioKit is a Unity package that installs an agent-based AI game studio int
 audio, QA, publishing) take a game from concept through GDD, TDD and backlog to development, asset
 generation, soft launch and live ops — the way a real studio does, with your approval at every gate.
 
-> **Status: 0.4.0 — Art, Technical Art and Audio.** The installer, Studio Leadership, Game Design,
-> Engineering, Art, Technical Art and Audio (24 agents) are in place: GDD → TDD → backlog → development, and
-> art/audio direction → asset lists → generation → review. QA and Publishing follow (see [ROADMAP.md](ROADMAP.md)).
+> **Status: 0.5.0 — full roster.** All eight departments (31 core agents) and the four optional modules
+> (6 agents) are in place, from concept to live ops. Next: hooks and settings registration, then 1.0
+> (see [ROADMAP.md](ROADMAP.md)).
 
 ## Features
 * **Studio hierarchy**: 8 departments, 31 core agents, each department with a lead and at least two
@@ -32,7 +32,7 @@ Install via UPM with git URL
 
 `https://github.com/Emre-Emiroglu/GameStudioKit.git`
 
-To install a specific version, append its tag, e.g. `https://github.com/Emre-Emiroglu/GameStudioKit.git#GameStudioKit-0.4.0`.
+To install a specific version, append its tag, e.g. `https://github.com/Emre-Emiroglu/GameStudioKit.git#GameStudioKit-0.5.0`.
 
 Requirements: Unity 6000.2 or newer, [Claude Code](https://code.claude.com/docs) for the agents.
 
@@ -64,6 +64,14 @@ Run these in the producer session; each one asks you before it writes:
 | Asset planning | `/asset-list` | ID'd asset lists (`ART-012`, `SFX-004`) with specs and prompts |
 | Generate | `/generate-asset` | Assets in `Assets/_Studio/Staging/<ID>/` after one cost approval per batch |
 | Approve | `/asset-review` | Approved assets promoted to their final folders with their `.meta` files |
+| Bugs | `/bug`, `/dev-task BUG-007` | `Studio/QA/bugs.md`; fix + regression test + review, verified by QA |
+| Milestone QA | `/qa-pass` | Automated suites, acceptance/regression checks, device checklist, sign-off |
+| Playtest | `/playtest` | Script and observation sheet; findings and decisions from your notes |
+| Market test | `/marketability-test` | Creative/CPI test plan, results and continue/iterate/stop |
+| Soft launch | `/soft-launch` | Analytics, monetization, release plan (SDK-independent interfaces), KPI reports |
+| Launch | `/launch` | Release checklist, store listing, staged rollout with halt/rollback |
+| Live ops | `/liveops` | Weekly KPI review, events, updates, A/B tests |
+| Modules | `/ua-creatives`, `/localize` | Ad creatives; localization pipeline |
 
 Generation providers are set up by you (accounts, plans and keys are never stored in the repository):
 `/studio-start` shows the steps — Ludo's CLI (`npm install -g @ludoai/cli`, `ludo login`), Meshy's and

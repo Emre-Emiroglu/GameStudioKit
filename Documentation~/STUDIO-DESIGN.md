@@ -203,7 +203,21 @@ Documentation~/         this decision log
 | Tools | Generating specialists inherit all tools (MCP tools included) but not `Agent`; leads inherit all tools and brief their specialists |
 | Originality | Prompts never name living artists, franchises, brands, trademarks or real games; provenance records the licence note per provider plan |
 
-## 12. Open questions
+## 12. QA, publishing and module conventions (0.5.0)
 
-- Phase 0.5.0: QA and Publishing & LiveOps rosters, playtest and bug formats, test automation in CI,
-  KPIs and analytics events, soft-launch and launch checklists, store listing; the optional modules.
+| Topic | Decision |
+|---|---|
+| Quality levels | Task: done = code + EditMode tests + lead-programmer review (unchanged); programmers keep writing EditMode tests. Milestone: `/qa-pass` by qa-lead — automated suites, acceptance and regression checks, device checklists run by the Head of Studio, verdict SIGN-OFF / WITH KNOWN ISSUES / NO SIGN-OFF. test-automation-engineer owns PlayMode/integration tests and CI |
+| Bugs | `Studio/QA/bugs.md` with `BUG-NNN` IDs (severity critical/major/minor/trivial, priority P0–P2); fixed through `/dev-task BUG-NNN` with a regression test that fails before the fix; verified by qa-tester |
+| Device truth | Agents never claim device, feel, visual or audio checks they could not observe; those are checklists the Head of Studio runs |
+| SDKs | SDK-independent: interfaces (analytics, ads, IAP, remote config, crash) with adapters for the SDKs chosen in the profile's `publishing.sdks`; consent before tracking |
+| KPI targets | Set by the Head of Studio or the publisher; agents propose with reasoning and never present benchmarks as facts; data comes from the Head of Studio (agents do not log into dashboards) |
+| Store and money | Accounts, submissions, signing secrets, campaigns and rollout steps are the Head of Studio's; agents prepare checklists, listings and plans |
+| Modules | All four ship in 0.5.0, off by default; module workflows (`/ua-creatives`, `/localize`) refuse politely when the module is off. UA media lives outside `Assets/` (e.g. `Marketing/Creatives/<UA-ID>/`) |
+| Gates | prototype: qa-lead + directors, needs a QA pass and a playtest report; soft-launch: publishing-lead + directors; launch: publishing-lead + qa-lead + directors |
+
+## 13. Open questions
+
+- Phase 0.6.0: which hooks (session start, document guards, asset/staging checks, protected files), how
+  they are registered in `.claude/settings.json` without touching user settings, and making `producer`
+  the default agent.

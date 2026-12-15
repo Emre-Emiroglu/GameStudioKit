@@ -1,11 +1,8 @@
 # GameStudioKit Roadmap
 
-Planned work after **0.4.0** (Art, Technical Art and Audio). Each phase is designed with the Head of Studio
-in Q&A form and recorded in `Documentation~/STUDIO-DESIGN.md` before it is written.
-
-## 0.5.0 — QA and publishing
-- QA and Publishing & LiveOps agents; `playtest`, `marketability-test`, `soft-launch`, `launch`, `liveops` skills.
-- Optional modules: `ua-creative-producer`, `network-programmer`, `ai-programmer`, Narrative & Localization.
+Planned work after **0.5.0** (QA, Publishing & LiveOps and the optional modules — the full roster). Each
+phase is designed with the Head of Studio in Q&A form and recorded in `Documentation~/STUDIO-DESIGN.md`
+before it is written.
 
 ## 0.6.0 — Hooks
 - Hook scripts and their registration in `.claude/settings.json` (merged without touching user settings).

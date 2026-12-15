@@ -11,3 +11,6 @@ never overwrites it.
 | `Production/` | Producer | Backlog, sprints, gate reviews, `active.md` (session state) |
 | `Art/` | Art, Technical Art | Art bible, asset list and specs, generation provenance |
 | `Audio/` | Audio | Audio direction, sound and music lists, generation provenance |
+| `QA/` | QA | Test plan, bugs, milestone QA passes, playtest reports |
+| `Publishing/` | Publishing & LiveOps | Market, KPIs, analytics, monetization, release, live ops, UA creatives |
+| `Narrative/` | Narrative & Localization (module) | Story bible, scripts, localization |

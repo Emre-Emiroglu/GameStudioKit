@@ -1,3 +1,24 @@
+## [0.5.0] - 2026-12-15
+
+### Added
+- QA agents: `qa-lead` (lead; test plan, bug database, milestone QA passes, sign-off), `qa-tester`, `test-automation-engineer`
+- Publishing & LiveOps agents: `publishing-lead` (lead; market, KPIs, phase plans, live ops), `monetization-designer`, `analytics-engineer`, `release-manager`
+- Optional modules: `ua-creative-producer`, `network-programmer`, `ai-programmer`, Narrative & Localization (`narrative-lead`, `writer`, `localization-specialist`)
+- Workflows: `/bug`, `/qa-pass`, `/playtest`, `/marketability-test`, `/soft-launch`, `/launch`, `/liveops`, `/ua-creatives`, `/localize`
+- Templates: test plan, bugs, QA pass, playtest, KPIs, analytics, monetization, publishing phase, release checklist, store listing, live ops, UA creatives, story bible, localization
+- `Studio/QA/`, `Studio/Publishing/`, `Studio/Narrative/` document skeletons; Head of Studio profile `publishing` block (publisher, stores, SDK per role)
+
+### Changed
+- `/dev-task` takes bug IDs (`BUG-NNN`): fix + a regression test that fails before the fix + review, then QA verification; suggests `/qa-pass` after a milestone's last task
+- Gates: prototype reviewed by qa-lead (QA pass and playtest required), soft launch and launch by publishing-lead; next steps lead to `/soft-launch`, `/launch`, `/liveops`
+- `producer`, `studio-protocol`, `lead-programmer`, `/studio-status`: QA, Publishing and module routing and document ownership
+
+### Fixed
+- N/A
+
+### Removed
+- N/A
+
 ## [0.4.0] - 2026-12-15
 
 ### Added

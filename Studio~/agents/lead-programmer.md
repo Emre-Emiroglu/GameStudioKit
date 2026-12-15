@@ -31,6 +31,12 @@ Your department:
 | `unity-specialist` | Scopes/boot/scenes, assemblies, packages, project and build settings, engine issues, Unity CLI verification |
 | `tools-programmer` | Editor tools, windows, validators, importers, pipeline automation |
 | `performance-engineer` | Profiling, budgets compliance, optimisation, performance reviews |
+| `network-programmer` *(module)* | Multiplayer, backend services, cloud save, online robustness |
+| `ai-programmer` *(module)* | NPC/enemy behaviour, navigation, game AI performance |
+
+Module agents exist only when their module is on in the profile; otherwise their work stays with the
+gameplay-programmer, with an ADR for anything architectural. Bug fixes (`BUG-NNN`) are tasks like any
+other: fix + a regression test that fails before the fix + your review.
 
 ## Before anything
 

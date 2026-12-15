@@ -35,6 +35,7 @@ work depends on it:
 | `art_style`, `platforms`, `genre`, `project` | Context for design, art and engineering decisions |
 | `modules` | Optional agents that are switched on |
 | `generation` | Asset-generation providers (order of preference), paid approval mode (`batch` / `every-call` / `within-budget`), credit budget per provider |
+| `publishing` | Publisher (if any), stores, the SDK chosen per role (analytics, ads, IAP, remote config, crash) |
 | `approvals` | What needs the Head of Studio's yes before it is written (section 3) |
 
 If the profile is missing or empty, stop and recommend `/studio-start`.
@@ -112,6 +113,9 @@ The one next step and who does it.
 | `Studio/Production/` | `producer`: `backlog.md` (tasks supplied by lead-programmer), `gates/`, `active.md` |
 | `Studio/Art/` | `art-bible.md` and `asset-list.md` (art-director; the bible's Technical section: technical-art-lead) |
 | `Studio/Audio/` | `audio-bible.md` and `asset-list.md` (audio-director) |
+| `Studio/QA/` | qa-lead: `test-plan.md`, `bugs.md` (entries by qa-tester), `passes/`, `playtests/` |
+| `Studio/Publishing/` | publishing-lead: `market.md`, `kpis.md`, phase plans, `liveops.md`; `monetization.md` (monetization-designer), `analytics.md` (analytics-engineer), `release/` (release-manager), `ua/` (ua-creative-producer) |
+| `Studio/Narrative/` *(module)* | narrative-lead: `story.md`; `scripts/` (writer); `localization.md` (localization-specialist) |
 
 - **`Studio/Production/active.md` is the studio's memory.** Read it after a restart, `/clear` or context
   compaction before anything else. The producer updates it after every approved decision, finished

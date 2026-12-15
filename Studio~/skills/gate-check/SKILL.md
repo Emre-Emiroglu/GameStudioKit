@@ -19,15 +19,15 @@ Argument, or infer from `Studio/Production/active.md` and confirm. Gate criteria
 | `concept` | GDD | `Studio/Design/concept.md` | creative-director |
 | `gdd` | TDD | `Studio/Design/gdd.md` (+ system docs) | creative-director |
 | `tdd` | Backlog | `Studio/Technical/tdd.md`, ADRs | technical-director |
-| `prototype` | Soft Launch | playable build, backlog status, test results | producer + both directors |
-| `soft-launch` | Launch | KPI report, release checklist | producer + both directors |
-| `launch` | LiveOps | release checklist, store listing | producer + both directors |
+| `prototype` | Soft Launch | playable build, backlog status, QA pass (`Studio/QA/passes/`), playtest report | qa-lead + both directors |
+| `soft-launch` | Launch | `Studio/Publishing/soft-launch.md` (KPI results), release checklist | publishing-lead + both directors |
+| `launch` | LiveOps | release checklist, store listing, `liveops.md` | publishing-lead + qa-lead + both directors |
 
 A required document is missing → stop, say which, and name the workflow that produces it.
 
 ## 2. Reviewers by rigor
 
-- `minimal`: the owner-reviewer.
+- `minimal`: the owner-reviewer (for the last three gates: the first one listed).
 - `standard`: both directors.
 - `full`: both directors and the department leads whose documents are under review (when installed).
 
@@ -57,6 +57,7 @@ gate review's decision line with the date. Never pass a gate without this answer
 ## 5. After the decision
 
 - **Approved** → update `active.md`: new phase, the decision, the next step — `concept` → `/gdd`,
-  `gdd` → `/tdd`, `tdd` → `/backlog`, then `/dev-task`; later gates name the next phase's work.
+  `gdd` → `/tdd`, `tdd` → `/backlog`, then `/dev-task`; `prototype` → `/soft-launch`,
+  `soft-launch` → `/launch`, `launch` → `/liveops`.
 - **Rejected** → turn FAIL findings and unanswered concerns into a short fix list in `active.md`, with
   owners, and offer to start the first fix.

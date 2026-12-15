@@ -13,7 +13,9 @@ Run in the main session (producer). Read-only: change nothing, delegate nothing.
 1. `Studio/head-of-studio.md` (front matter only) and `Studio/Production/active.md`.
 2. Gate records: list `Studio/Production/gates/` (gate, date, decision line).
 3. Documents: which exist among `Studio/Design/concept.md`, `gdd.md`, `systems/`, `levels/`,
-   `economy.md`, `ux.md`, `Studio/Technical/tdd.md`, `budgets.md`, `risks.md`, `adr/`; their `Status:`
+   `economy.md`, `ux.md`, `Studio/Technical/tdd.md`, `budgets.md`, `risks.md`, `adr/`, the art and audio
+   bibles and asset lists, `Studio/QA/` (test plan, open bugs by severity, last QA pass verdict),
+   `Studio/Publishing/` (phase documents, latest KPI results); their `Status:`
    line (Grep `^> Owner`), and `git log -1 --format=%cs -- <file>` when in a git repository.
 4. Backlog: count tasks by status per milestone and per owner from the summary tables (Grep the table
    rows, don't read every task). List `blocked` tasks with their reason and the next ready tasks

@@ -21,5 +21,12 @@ Each skill names the agents it coordinates and the `Studio/` documents it reads 
 | `asset-list` | 0.4.0 | ID'd art/audio asset lists with specs and prompts |
 | `generate-asset` | 0.4.0 | Batch → cost approval → generation into staging → validation |
 | `asset-review` | 0.4.0 | Head of Studio review → promotion from staging |
-
-Planned: `playtest`, `soft-launch`, `launch`, …
+| `bug` | 0.5.0 | Bug intake → `Studio/QA/bugs.md`; fixes via `/dev-task BUG-NNN` |
+| `qa-pass` | 0.5.0 | Milestone QA pass and sign-off |
+| `playtest` | 0.5.0 | Prepare and report playtests |
+| `marketability-test` | 0.5.0 | Concept/creative market test plan and report |
+| `soft-launch` | 0.5.0 | Soft-launch readiness, plan, KPI reports |
+| `launch` | 0.5.0 | Release checklist, store listing, staged rollout |
+| `liveops` | 0.5.0 | Weekly live-ops review and event/update planning |
+| `ua-creatives` | 0.5.0 | Ad creatives (module `ua_creative_producer`) |
+| `localize` | 0.5.0 | Localization pipeline (module `narrative_localization`) |

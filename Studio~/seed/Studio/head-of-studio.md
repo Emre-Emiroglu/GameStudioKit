@@ -26,6 +26,15 @@ generation:
     ludo: 0
     meshy: 0
     elevenlabs: 0
+publishing:
+  publisher: ""               # publisher name, or empty when self-publishing
+  stores: [google-play, app-store]
+  sdks:                       # chosen per role; the game talks to interfaces, adapters wrap these
+    analytics: ""             # e.g. firebase, gameanalytics, a publisher SDK
+    ads: ""
+    iap: ""                   # e.g. unity-iap
+    remote_config: ""
+    crash_reporting: ""
 approvals:
   gates: head-of-studio       # every gate is approved by you
   studio_documents: ask       # ask | auto  (writes under Studio/)

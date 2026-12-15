@@ -31,11 +31,13 @@ Moves to: Backlog. Documents: `Studio/Technical/tdd.md`, `Studio/Technical/adr/`
 - Test approach is defined (what is covered by EditMode/PlayMode tests, what by playtests).
 
 ## prototype
-Moves to: Soft Launch. Evidence: playable build, backlog status, test results, playtest notes.
+Moves to: Soft Launch. Evidence: playable build, backlog status, QA pass with sign-off, playtest report.
 - The core loop is playable end to end on a target device and meets the frame budget.
 - First-session experience (FTUE) works without explanation.
 - No open critical or major bugs; automated tests pass.
-- Analytics events needed for soft-launch KPIs are defined (and implemented when the Publishing department exists).
+- Analytics events needed for soft-launch KPIs are defined in `Studio/Publishing/analytics.md` and
+  implemented behind the analytics interface.
+- Art and audio in the build are approved or knowingly placeholders.
 
 ## soft-launch
 Moves to: Launch. Evidence: KPI report, release checklist.

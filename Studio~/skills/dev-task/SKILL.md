@@ -1,7 +1,7 @@
 ---
 name: dev-task
-description: Runs one backlog task of the GameStudioKit studio end to end — picks the task (by ID or the next ready one), confirms the plan with the Head of Studio, has the owner programmer implement it with EditMode tests, verifies compile/tests with the Unity CLI when available, gets the lead-programmer's review, updates the backlog and ends with editor steps and a suggested commit message. Use to implement, continue or fix a backlog task such as CORE-03, or when the user says "next task" or "let's code".
-argument-hint: "[task ID, e.g. CORE-03]"
+description: Runs one backlog task of the GameStudioKit studio end to end — picks the task (by ID or the next ready one), confirms the plan with the Head of Studio, has the owner programmer implement it with EditMode tests, verifies compile/tests with the Unity CLI when available, gets the lead-programmer's review, updates the backlog and ends with editor steps and a suggested commit message. Use to implement, continue or fix a backlog task such as CORE-03 or a bug such as BUG-007, or when the user says "next task" or "let's code".
+argument-hint: "[task or bug ID, e.g. CORE-03, BUG-007]"
 ---
 
 # /dev-task
@@ -12,6 +12,10 @@ Run in the main session (producer). Follow the studio protocol (`studio-protocol
 ## 1. Pick the task
 
 - With an ID: find its section in `Studio/Production/backlog.md` (Grep the heading).
+- With a `BUG-NNN` ID: the entry in `Studio/QA/bugs.md`. Goal = the bug no longer happens; acceptance =
+  the reproduction steps now give the expected result **and a regression test that failed before the fix
+  passes**. Statuses are the bug's (`in-progress` → `fixed`); after the review, `qa-tester` verifies
+  (`verified` / `reopened`) when the QA department is installed.
 - Without: the first `todo` task of the current milestone whose dependencies are all `done`; show it
   and ask to confirm (or pick another).
 - Dependencies not done → say which and offer to run them first. Status `in-progress` in `active.md`
@@ -48,4 +52,5 @@ Studio before accepting them.
   steps** as a numbered checklist, the **suggested commit message** in a code block, and the next ready
   task. **Commit and push only if the Head of Studio explicitly asks** — then commit exactly the task's
   files with that message.
-- Update `active.md` (last task, next task).
+- Update `active.md` (last task, next task). When this was the milestone's last open task, suggest
+  `/qa-pass`.
