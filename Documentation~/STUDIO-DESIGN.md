@@ -129,11 +129,17 @@ Head of Studio approves. Rigor (`minimal` / `standard` / `full`) sets how strict
 A project-level file the studio reads first: conversation language, stack profile, rigor, approval
 policy, generation budget limits, target platforms, art style (2D/3D). The first-run setup fills it.
 
-## 7. Open questions
+## 7. Package decisions
 
-- Supported agent clients: Claude Code only, or also `.agents/` + `AGENTS.md` mirror?
-- Package scope: AI content + installer only, or also Unity editor tools (studio dashboard,
-  TaskManagement integration)?
-- Stack profiles: default = CoreGameTemplate stack; which others?
-- Language of agent files and location of GDD/TDD/TODO documents.
-- Package layout and installer behaviour (Unity project in a sub-folder of the repo).
+| Topic | Decision |
+|---|---|
+| Agent clients | Claude Code (agents, skills, hooks, rules) + an `.agents/skills` mirror and an `AGENTS.md` so other clients can use the skills |
+| First release scope | AI content + an Editor installer/updater menu. Studio dashboard window and TaskManagement integration move to phase 2 |
+| Stack | Profiles. Default: CoreGameTemplate stack (VContainer, SignalBus, ModelViewMediatorController, PersistentData, Pool, UniTask, PrimeTween). Also a plain "Generic Unity" profile |
+| Language | Agent, skill and rule files in English; agents talk to the Head of Studio in the profile language |
+| Studio documents | `Studio/` at the repository root: `Design/` (GDD), `Technical/` (TDD), `Production/` (backlog, sprints, `active.md`), `Art/` and `Audio/` (specs, provenance), `head-of-studio` profile |
+
+## 8. Open questions
+
+- Package layout and installer behaviour (Unity project in a sub-folder of the repo, updates without
+  overwriting user edits).
