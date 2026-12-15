@@ -176,7 +176,22 @@ Documentation~/         this decision log
 | Directors | Do not spawn other agents and do not write code; directors review with PASS / CONCERNS / FAIL. The producer routes to department **leads** only |
 | Rigor | `minimal`: owner-reviewer, short documents; `standard`: both directors, all required sections; `full`: directors + leads, every section |
 
-## 10. Open questions
+## 10. Design and engineering conventions (0.3.0)
 
-- Phase 0.3.0: Game Design and Engineering rosters in detail, GDD/TDD/backlog formats, stack profiles,
-  knowledge checklists from the Head of Studio's notes, path-scoped rules.
+| Topic | Decision |
+|---|---|
+| GDD | `Studio/Design/gdd.md` plus one document per system in `Studio/Design/systems/<system>.md` (IDs `SYS-NN`). At `minimal` rigor only complex systems get their own document; simple ones stay inline. Levels, economy and UX have their own documents owned by their specialists |
+| Outline first | `/gdd`, `/tdd`, `/backlog` and `/dev-task` first ask the owning lead for an outline/plan **without writing**, put the decisions to the Head of Studio, then delegate the write with the approved file list |
+| Backlog | One `Studio/Production/backlog.md` (producer) with ID'd tasks per area prefix (`CORE-03`): owner, size S/M, dependencies, GDD/TDD refs, goal, acceptance criteria, status, log. IDs are never reused or renumbered. One task = one `/dev-task` session |
+| Done | Code + EditMode tests + lead-programmer review. Programmers write the tests until the QA department exists. Compile and tests run with the Unity CLI when available, otherwise the task says **not verified**. Every task ends with editor steps and a suggested commit message; commits only on the Head of Studio's instruction |
+| Leads delegate | `game-designer` and `lead-programmer` have the `Agent` tool and brief their specialists (subagents may nest); specialists do not spawn agents. Without permission to delegate, the lead does the work in the specialists' formats |
+| Code review skill | Named `/review-code`, because Claude Code ships a built-in `/code-review` |
+| Stack profiles | `core-game-template` summarises the CoreGameTemplate rules and defers to the project's own `core-game-template` skill when present; `generic-unity` discovers the project's conventions first and records them in the TDD |
+| Knowledge | Checklists distilled in English from the Head of Studio's own notes and optimisation slides (concepts, no quotations); books in the source material are used for concepts only |
+| Rules | `.claude/rules/gamestudiokit/*.md` with `paths:` front matter; they load only when a matching file is read or edited (and also in subagents). Globs start with `**/` because the Unity project may be a subfolder |
+
+## 11. Open questions
+
+- Phase 0.4.0: Art, Technical Art and Audio rosters in detail, art bible and asset spec formats, the
+  `generate-asset` workflow, provider adapters and their configuration (MCP servers, keys, budgets),
+  staging and import validation, provenance records.

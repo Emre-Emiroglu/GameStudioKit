@@ -107,9 +107,9 @@ The one next step and who does it.
 | Path | Owner |
 |---|---|
 | `Studio/head-of-studio.md` | Head of Studio (written by `/studio-start` with approval) |
-| `Studio/Design/` | Game Design; `concept.md` (vision, pillars) owned by `creative-director` |
-| `Studio/Technical/` | Engineering; `adr/` and technical risks owned by `technical-director` |
-| `Studio/Production/` | `producer`: backlog, sprints, `gates/`, `active.md` |
+| `Studio/Design/` | Game Design: `gdd.md` (game-designer), `systems/` (systems-designer), `levels/` (level-designer), `economy.md` (economy-designer), `ux.md` (ux-designer); `concept.md` (vision, pillars) owned by `creative-director` |
+| `Studio/Technical/` | Engineering: `tdd.md` (lead-programmer); `adr/`, `budgets.md`, `risks.md` owned by `technical-director` |
+| `Studio/Production/` | `producer`: `backlog.md` (tasks supplied by lead-programmer), `gates/`, `active.md` |
 | `Studio/Art/`, `Studio/Audio/` | Art + Technical Art, Audio |
 
 - **`Studio/Production/active.md` is the studio's memory.** Read it after a restart, `/clear` or context

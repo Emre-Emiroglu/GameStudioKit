@@ -1,3 +1,26 @@
+## [0.3.0] - 2026-12-15
+
+### Added
+- Game Design agents: `game-designer` (lead; GDD, systems table, core loop, game flow, FTUE), `systems-designer`, `level-designer`, `economy-designer`, `ux-designer`
+- Engineering agents: `lead-programmer` (lead; TDD, task breakdown, code review of every task), `gameplay-programmer`, `ui-programmer`, `unity-specialist`, `tools-programmer`, `performance-engineer`
+- Workflows: `/gdd` (outline → decisions → GDD and system documents), `/tdd` (TDD, budgets, risks, ADRs), `/backlog` (ID'd tasks sized for one session), `/dev-task` (plan → code + EditMode tests → Unity CLI verification → lead review → editor steps and suggested commit message), `/review-code`, `/studio-status`
+- Templates: `gdd.md`, `system.md`, `tdd.md`, `backlog.md`, `budgets.md`
+- Stack profiles: `core-game-template` (default) and `generic-unity`
+- Knowledge checklists distilled from the Head of Studio's notes: principles and architecture, design patterns, CPU and memory, GPU/UI/mobile, Unity runtime and services
+- Path-scoped rules (`.claude/rules/gamestudiokit/`): Unity code, editor code, tests, studio documents
+
+### Changed
+- `producer`: workflow table and routing to the new workflows
+- `/gate-check`: next steps point to `/gdd`, `/tdd`, `/backlog`, `/dev-task`
+- `studio-protocol`: document ownership for Design and Technical sub-documents and the backlog
+- `CLAUDE.md` / `AGENTS.md` blocks: the studio workflow
+
+### Fixed
+- N/A
+
+### Removed
+- N/A
+
 ## [0.2.0] - 2026-12-15
 
 ### Added

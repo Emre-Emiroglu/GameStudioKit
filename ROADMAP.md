@@ -1,14 +1,7 @@
 # GameStudioKit Roadmap
 
-Planned work after **0.2.0** (Studio Leadership). Each phase is designed with the Head of Studio in Q&A form and
-recorded in `Documentation~/STUDIO-DESIGN.md` before it is written.
-
-## 0.3.0 — Design and engineering
-- Game Design and Engineering agents.
-- Skills: `gdd`, `tdd`, `backlog`, `dev-task`, `code-review`, `studio-status`.
-- Stack profiles: `core-game-template`, `generic-unity`; knowledge checklists from the Head of Studio's notes
-  (principles, DI, patterns, CPU/GPU/UI/mobile optimisation).
-- Path-scoped rules for gameplay, UI, editor and test code.
+Planned work after **0.3.0** (Design and Engineering). Each phase is designed with the Head of Studio in Q&A
+form and recorded in `Documentation~/STUDIO-DESIGN.md` before it is written.
 
 ## 0.4.0 — Art, technical art and audio with generation
 - Art, Technical Art and Audio agents.

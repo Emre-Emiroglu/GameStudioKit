@@ -4,4 +4,6 @@ This repository runs an agent-based game studio installed by the GameStudioKit U
 is the Head of Studio: read `Studio/head-of-studio.md` first (language, stack profile, rigor, approval
 policy) and ask before decisions the profile reserves for them. Studio documents live in `Studio/`;
 workflow skills in `.agents/skills/`; templates, stack profiles and knowledge in `.claude/gamestudiokit/`.
-Session state: `Studio/Production/active.md`.
+Session state: `Studio/Production/active.md`. Workflow: concept → GDD (`Studio/Design/`) → TDD
+(`Studio/Technical/`) → backlog of ID'd tasks (`Studio/Production/backlog.md`) → one task at a time
+(done = code + EditMode tests + review), following the stack profile.

@@ -56,8 +56,7 @@ gate review's decision line with the date. Never pass a gate without this answer
 
 ## 5. After the decision
 
-- **Approved** → update `active.md`: new phase, the decision, the next step (for `concept`: "write the
-  GDD" — the GDD workflow arrives with the Game Design department; until then the producer offers to
-  draft it with the creative-director).
+- **Approved** → update `active.md`: new phase, the decision, the next step — `concept` → `/gdd`,
+  `gdd` → `/tdd`, `tdd` → `/backlog`, then `/dev-task`; later gates name the next phase's work.
 - **Rejected** → turn FAIL findings and unanswered concerns into a short fix list in `active.md`, with
   owners, and offer to start the first fix.

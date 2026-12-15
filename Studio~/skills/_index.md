@@ -1,5 +1,19 @@
 # skills/ (package-internal)
 
-Workflow skills (`<name>/SKILL.md`), invoked as slash commands. Planned: `studio-start`, `brainstorm`,
-`gdd`, `tdd`, `backlog`, `dev-task`, `generate-asset`, `playtest`, `gate-check`, `soft-launch`,
-`launch`, … Each skill names the agents it coordinates and the `Studio/` documents it reads and writes.
+Workflow skills (`<name>/SKILL.md`), invoked as slash commands, run by the producer in the main session.
+Each skill names the agents it coordinates and the `Studio/` documents it reads and writes.
+
+| Skill | Since | Purpose |
+|---|---|---|
+| `studio-protocol` | 0.2.0 | Preloaded protocol (not user-invocable) |
+| `studio-start` | 0.2.0 | Detect the project, write the Head of Studio profile |
+| `brainstorm` | 0.2.0 | Concept pitches → `Studio/Design/concept.md` |
+| `gate-check` | 0.2.0 | Phase gates with reviewer verdicts |
+| `gdd` | 0.3.0 | GDD + system documents |
+| `tdd` | 0.3.0 | TDD, budgets, risks, ADRs |
+| `backlog` | 0.3.0 | ID'd task breakdown → `Studio/Production/backlog.md` |
+| `dev-task` | 0.3.0 | One task: plan → code + tests → verify → review → close |
+| `review-code` | 0.3.0 | Studio code review (named so it does not clash with Claude Code's built-in `/code-review`) |
+| `studio-status` | 0.3.0 | Read-only status report |
+
+Planned: `generate-asset`, `art-bible`, `playtest`, `soft-launch`, `launch`, …

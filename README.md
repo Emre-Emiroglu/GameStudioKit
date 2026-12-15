@@ -4,9 +4,10 @@ GameStudioKit is a Unity package that installs an agent-based AI game studio int
 audio, QA, publishing) take a game from concept through GDD, TDD and backlog to development, asset
 generation, soft launch and live ops — the way a real studio does, with your approval at every gate.
 
-> **Status: 0.2.0 — Studio Leadership.** The installer, the studio document skeleton, the Leadership agents
-> (producer, creative-director, technical-director) and the `/studio-start`, `/brainstorm` and `/gate-check`
-> workflows are in place. The other departments are being written one by one (see [ROADMAP.md](ROADMAP.md)).
+> **Status: 0.3.0 — Design and Engineering.** The installer, the studio document skeleton, Studio Leadership
+> (producer, creative-director, technical-director), Game Design (5 agents) and Engineering (6 agents) are in
+> place, with the full GDD → TDD → backlog → development loop. Art, Technical Art, Audio, QA and Publishing
+> follow (see [ROADMAP.md](ROADMAP.md)).
 
 ## Features
 * **Studio hierarchy**: 8 departments, 31 core agents, each department with a lead and at least two
@@ -30,7 +31,7 @@ Install via UPM with git URL
 
 `https://github.com/Emre-Emiroglu/GameStudioKit.git`
 
-To install a specific version, append its tag, e.g. `https://github.com/Emre-Emiroglu/GameStudioKit.git#GameStudioKit-0.2.0`.
+To install a specific version, append its tag, e.g. `https://github.com/Emre-Emiroglu/GameStudioKit.git#GameStudioKit-0.3.0`.
 
 Requirements: Unity 6000.2 or newer, [Claude Code](https://code.claude.com/docs) for the agents.
 
@@ -43,6 +44,21 @@ Requirements: Unity 6000.2 or newer, [Claude Code](https://code.claude.com/docs)
 5. Optionally press **Sync Package Skills** to copy the agent skills shipped by your packages
    (`Skills~/` folders, e.g. every `com.emreemiroglu.*` package) into `.claude/skills`.
 6. Start the studio from the repository root with `claude --agent producer` and run `/studio-start`.
+
+### Studio workflow
+Run these in the producer session; each one asks you before it writes:
+
+| Step | Command | Output |
+|---|---|---|
+| Set up | `/studio-start` | `Studio/head-of-studio.md` (language, stack profile, rigor, approvals) |
+| Concept | `/brainstorm` | `Studio/Design/concept.md` |
+| Design | `/gdd` | `Studio/Design/gdd.md`, `systems/`, `levels/`, `economy.md`, `ux.md` |
+| Technical design | `/tdd` | `Studio/Technical/tdd.md`, `budgets.md`, `risks.md`, `adr/` |
+| Plan | `/backlog` | `Studio/Production/backlog.md` with ID'd tasks (e.g. `CORE-03`) |
+| Build | `/dev-task <ID>` | Code + EditMode tests, verified with the Unity CLI when available, reviewed by the lead programmer; ends with editor steps and a suggested commit message |
+| Review | `/review-code` | Studio code review of a task, branch or the working tree |
+| Status | `/studio-status` | Phase, gates, backlog progress, open decisions |
+| Gate | `/gate-check <gate>` | Reviewer verdicts and your decision in `Studio/Production/gates/` |
 
 Without the Unity Editor, run the same installer from a shell (bash 3.2+, Git Bash on Windows):
 
