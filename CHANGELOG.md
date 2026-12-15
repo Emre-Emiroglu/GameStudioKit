@@ -1,3 +1,23 @@
+## [0.2.0] - 2026-12-15
+
+### Added
+- Studio Leadership agents: `producer` (the studio's entry point, run as the main session with `claude --agent producer`; greets with phase, open decisions and next step), `creative-director` (vision, pillars, concept pitches, creative reviews), `technical-director` (stack profile, ADRs, budgets, risks, feasibility, technical reviews)
+- `studio-protocol` skill, preloaded into every agent: Head of Studio authority, approval policy, delegation brief, hand-back report, rigor levels, document ownership, session state, missing agents
+- `/studio-start`: inspects the repository (`scripts/detect-project.sh`: Unity projects, stack packages, platforms, generation providers, studio documents), asks only what it cannot detect, writes the Head of Studio profile and `active.md` after approval
+- `/brainstorm`: three concept pitches from the creative-director, feasibility from the technical-director, the Head of Studio's choice, `Studio/Design/concept.md`
+- `/gate-check`: rigor-dependent reviewers in parallel, gate review record in `Studio/Production/gates/`, Head of Studio decision
+- Templates: `concept.md`, `adr.md`, `gate-review.md` (criteria for every gate)
+- Head of Studio profile: `document_language` and `project` (`state`, `unity_project`, `unity_version`)
+
+### Changed
+- `CLAUDE.md` block: how to start the studio (`claude --agent producer`) and the protocol skill
+
+### Fixed
+- N/A
+
+### Removed
+- N/A
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

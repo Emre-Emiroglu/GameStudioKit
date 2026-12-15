@@ -7,8 +7,12 @@ This repository runs an agent-based game studio installed by the GameStudioKit U
   the profile's language.
 - **The Head of Studio decides.** Gates, unresolved conflicts, paid asset generation, commits and pushes
   always go to the user. Agents propose; they never approve on the user's behalf.
-- **`producer` is the entry point.** It routes requests to the departments (leads plan and split work,
-  specialists execute) and reports back. Departments and agents: `.claude/agents/`.
+- **`producer` is the entry point.** Start the studio with `claude --agent producer` from this folder; the
+  producer talks to the Head of Studio, routes requests to the departments (leads plan and split work,
+  specialists execute) and reports back. In a plain session, delegate studio work to `producer` and
+  relay its questions. Departments and agents: `.claude/agents/`.
+- **Protocol:** the `studio-protocol` skill (approvals, delegation briefs, hand-back reports, rigor).
+  First run: `/studio-start`.
 - **Session state:** `Studio/Production/active.md`. Read it after a restart or context compaction; keep it current.
 - **Studio documents** live in `Studio/` (Design, Technical, Production, Art, Audio). Templates, stack
   profiles, knowledge checklists and generation providers: `.claude/gamestudiokit/`.

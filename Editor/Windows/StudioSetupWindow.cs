@@ -24,7 +24,7 @@ namespace GameStudioKit.Editor.Windows
         private const string PackageNotFoundMessage = "GameStudioKit package folder not found. Install the package through the Package Manager (git URL), not by copying it into Assets.";
         private const string OverwriteDialogTitle = "Overwrite your changes?";
         private const string OverwriteDialogMessage = "Files you modified or deleted in .claude/ will be replaced by the package versions. This cannot be undone without version control.";
-        private const string NextStepMessage = "Open Claude Code in the repository root and run /studio-start to fill in the Head of Studio profile.";
+        private const string NextStepMessage = "Start the studio from the repository root with 'claude --agent producer' and run /studio-start.";
         private const string NoPackageSkillsMessage = "No package ships a Skills~ folder.";
         #endregion
 

@@ -230,5 +230,5 @@ if [ -n "$sync_project" ]; then
 fi
 
 echo "Done."
-[ "$dry_run" -eq 0 ] && echo "Next: open Claude Code in $repo and run /studio-start to fill in the Head of Studio profile."
+[ "$dry_run" -eq 0 ] && echo "Next: in $repo start the studio with 'claude --agent producer' and run /studio-start."
 exit 0

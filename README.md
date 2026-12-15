@@ -4,9 +4,9 @@ GameStudioKit is a Unity package that installs an agent-based AI game studio int
 audio, QA, publishing) take a game from concept through GDD, TDD and backlog to development, asset
 generation, soft launch and live ops — the way a real studio does, with your approval at every gate.
 
-> **Status: 0.1.0 — skeleton.** The installer, the install manifest and the studio document skeleton are in
-> place. Agents, workflow skills, rules, templates, stack profiles and generation providers are being written
-> department by department (see [ROADMAP.md](ROADMAP.md)).
+> **Status: 0.2.0 — Studio Leadership.** The installer, the studio document skeleton, the Leadership agents
+> (producer, creative-director, technical-director) and the `/studio-start`, `/brainstorm` and `/gate-check`
+> workflows are in place. The other departments are being written one by one (see [ROADMAP.md](ROADMAP.md)).
 
 ## Features
 * **Studio hierarchy**: 8 departments, 31 core agents, each department with a lead and at least two
@@ -30,7 +30,7 @@ Install via UPM with git URL
 
 `https://github.com/Emre-Emiroglu/GameStudioKit.git`
 
-To install a specific version, append its tag, e.g. `https://github.com/Emre-Emiroglu/GameStudioKit.git#GameStudioKit-0.1.0`.
+To install a specific version, append its tag, e.g. `https://github.com/Emre-Emiroglu/GameStudioKit.git#GameStudioKit-0.2.0`.
 
 Requirements: Unity 6000.2 or newer, [Claude Code](https://code.claude.com/docs) for the agents.
 
@@ -42,7 +42,7 @@ Requirements: Unity 6000.2 or newer, [Claude Code](https://code.claude.com/docs)
 4. Review the preview and press **Install / Update Studio**.
 5. Optionally press **Sync Package Skills** to copy the agent skills shipped by your packages
    (`Skills~/` folders, e.g. every `com.emreemiroglu.*` package) into `.claude/skills`.
-6. Open Claude Code in the repository root and run `/studio-start`.
+6. Start the studio from the repository root with `claude --agent producer` and run `/studio-start`.
 
 Without the Unity Editor, run the same installer from a shell (bash 3.2+, Git Bash on Windows):
 

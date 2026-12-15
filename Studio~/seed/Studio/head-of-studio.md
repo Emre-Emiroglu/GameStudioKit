@@ -3,12 +3,17 @@
 # /studio-start fills it in with you; edit it any time. GameStudioKit never overwrites it.
 studio_name: ""
 head_of_studio: ""            # how the studio addresses you
-language: en                  # language the agents talk to you in (agent files stay in English)
+language: en                  # language the studio talks to you in
+document_language: en         # language of studio documents under Studio/ (agent and skill files stay English)
 stack_profile: core-game-template   # core-game-template | generic-unity
 rigor: minimal                # minimal | standard | full
 art_style: both               # 2d | 3d | both
 platforms: [android, ios]
 genre: ""
+project:
+  state: new                  # new | existing | template
+  unity_project: ""           # Unity project folder relative to the repository root ("." when it is the root)
+  unity_version: ""
 modules:                      # optional agents and departments
   ua_creative_producer: false
   network_programmer: false

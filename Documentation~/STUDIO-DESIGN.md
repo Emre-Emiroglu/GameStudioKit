@@ -162,7 +162,21 @@ Documentation~/         this decision log
   `.agents/skills`), never replacing a user-made skill folder.
 - Hook registration in `.claude/settings.json` is deferred (0.6.0).
 
-## 9. Open questions
+## 9. Leadership and agent conventions (0.2.0)
 
-- Phase 0.2.0: content and frontmatter conventions of agents (tools, model, skills, memory), and the
-  `studio-start` interview.
+| Topic | Decision |
+|---|---|
+| Entry point | The main session runs **as** `producer` (`claude --agent producer`): subagents cannot ask the user questions, so the agent that talks to the Head of Studio must be the main thread. A plain session still works: it delegates to `producer` and relays questions. Making it the default (`"agent": "producer"` in `.claude/settings.json`) comes with the settings merge in 0.6.0 |
+| Memory | Studio documents only (`Studio/`, `active.md`); agent `memory:` stays off so no hidden state contradicts the documents |
+| Model | Every agent uses `model: inherit`; the Head of Studio picks cost and quality with the session model |
+| `/studio-start` | Detect first (`detect-project.sh` prints observations, never verdicts), then at most three rounds of multiple-choice questions, a confirmation table, and only then the writes |
+| Shared protocol | `studio-protocol` skill (not user-invocable) preloaded into every agent via `skills:` — one source for authority, approvals, briefs, hand-back report, rigor, ownership, session state |
+| Approvals | Decisions are collected by the main session **before** delegating; a subagent writes only the paths its brief names; gates, commits and pushes always need the Head of Studio |
+| Hand-back | Every agent ends with Summary / Files written / Decisions for the Head of Studio / Risks and open issues / Next step |
+| Directors | Do not spawn other agents and do not write code; directors review with PASS / CONCERNS / FAIL. The producer routes to department **leads** only |
+| Rigor | `minimal`: owner-reviewer, short documents; `standard`: both directors, all required sections; `full`: directors + leads, every section |
+
+## 10. Open questions
+
+- Phase 0.3.0: Game Design and Engineering rosters in detail, GDD/TDD/backlog formats, stack profiles,
+  knowledge checklists from the Head of Studio's notes, path-scoped rules.
