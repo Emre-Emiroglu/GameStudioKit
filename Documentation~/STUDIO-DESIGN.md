@@ -139,7 +139,30 @@ policy, generation budget limits, target platforms, art style (2D/3D). The first
 | Language | Agent, skill and rule files in English; agents talk to the Head of Studio in the profile language |
 | Studio documents | `Studio/` at the repository root: `Design/` (GDD), `Technical/` (TDD), `Production/` (backlog, sprints, `active.md`), `Art/` and `Audio/` (specs, provenance), `head-of-studio` profile |
 
-## 8. Open questions
+## 8. Package layout and installer (0.1.0)
 
-- Package layout and installer behaviour (Unity project in a sub-folder of the repo, updates without
-  overwriting user edits).
+```
+Editor/                 GameStudioKit.Editor (Editor-only): Installation/ (Unity-free installer core), Windows/
+Studio~/                agents, skills, rules, hooks, library (templates, knowledge, profiles/stacks, providers),
+                        seed (Studio/ skeleton), blocks (CLAUDE.md, AGENTS.md)
+Installer~/             install-studio.sh: same installer for shells, same manifest
+Skills~/                unity-game-studio-kit: the package's own agent skill
+Tests/EditMode/         installer tests
+Documentation~/         this decision log
+```
+
+- The studio is installed into the **repository root** (nearest folder with `.git` above the Unity
+  project), because Claude Code reads `.claude/` and `CLAUDE.md` where it starts.
+- **Managed** files are tracked in `.claude/gamestudiokit/install-manifest.txt` (`sha256sum` format, shared
+  by the C# and shell installers). Files the user modified or deleted are kept; files no longer shipped are
+  removed only while unmodified; a same-named file the user owns is never replaced.
+- **Seed** files (`Studio/`) are written once. **Blocks** replace only the marked part of `CLAUDE.md` /
+  `AGENTS.md`.
+- **Package skill sync** copies every package's `Skills~/<skill>` into `.claude/skills` (and
+  `.agents/skills`), never replacing a user-made skill folder.
+- Hook registration in `.claude/settings.json` is deferred (0.6.0).
+
+## 9. Open questions
+
+- Phase 0.2.0: content and frontmatter conventions of agents (tools, model, skills, memory), and the
+  `studio-start` interview.
