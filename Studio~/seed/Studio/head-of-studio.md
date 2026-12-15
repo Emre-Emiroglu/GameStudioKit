@@ -20,9 +20,12 @@ modules:                      # optional agents and departments
   ai_programmer: false
   narrative_localization: false
 generation:
-  providers: [local]          # unity-ai | ludo | meshy | elevenlabs | local (first available is used)
-  ask_before_paid_call: true
-  budget_per_session: 0       # credits; 0 = ask every time
+  providers: [local]          # order of preference: ludo | meshy | elevenlabs | unity-ai | local (local = free placeholders, always available)
+  paid_approval: batch        # batch (one approval per batch) | every-call | within-budget
+  budget_per_session:         # credits per provider per session; a batch that would pass it stops and asks (0 = no paid credits without asking)
+    ludo: 0
+    meshy: 0
+    elevenlabs: 0
 approvals:
   gates: head-of-studio       # every gate is approved by you
   studio_documents: ask       # ask | auto  (writes under Studio/)

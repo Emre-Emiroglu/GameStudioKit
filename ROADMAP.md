@@ -1,12 +1,7 @@
 # GameStudioKit Roadmap
 
-Planned work after **0.3.0** (Design and Engineering). Each phase is designed with the Head of Studio in Q&A
-form and recorded in `Documentation~/STUDIO-DESIGN.md` before it is written.
-
-## 0.4.0 — Art, technical art and audio with generation
-- Art, Technical Art and Audio agents.
-- `generate-asset` skill and providers: `local` fallback, Unity AI Generators, Ludo AI, Meshy, ElevenLabs.
-- Asset specs, staging, validation (import settings, budgets) and provenance records.
+Planned work after **0.4.0** (Art, Technical Art and Audio). Each phase is designed with the Head of Studio
+in Q&A form and recorded in `Documentation~/STUDIO-DESIGN.md` before it is written.
 
 ## 0.5.0 — QA and publishing
 - QA and Publishing & LiveOps agents; `playtest`, `marketability-test`, `soft-launch`, `launch`, `liveops` skills.

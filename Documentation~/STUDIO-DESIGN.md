@@ -190,8 +190,20 @@ Documentation~/         this decision log
 | Knowledge | Checklists distilled in English from the Head of Studio's own notes and optimisation slides (concepts, no quotations); books in the source material are used for concepts only |
 | Rules | `.claude/rules/gamestudiokit/*.md` with `paths:` front matter; they load only when a matching file is read or edited (and also in subagents). Globs start with `**/` because the Unity project may be a subfolder |
 
-## 11. Open questions
+## 11. Art, technical art and audio conventions (0.4.0)
 
-- Phase 0.4.0: Art, Technical Art and Audio rosters in detail, art bible and asset spec formats, the
-  `generate-asset` workflow, provider adapters and their configuration (MCP servers, keys, budgets),
-  staging and import validation, provenance records.
+| Topic | Decision |
+|---|---|
+| Staging | Generated files go to `<unity_project>/Assets/_Studio/Staging/<ASSET-ID>/`; the technical-art-lead validates them; the Head of Studio approves in `/asset-review`; approved files are moved with their `.meta` to the final folder. Nothing references staging |
+| Planning documents | `Studio/Art/art-bible.md` (technical section by technical-art-lead), `Studio/Audio/audio-bible.md`, and ID'd asset lists (`ART-NNN`, `SFX-NNN`, `MUS-NNN`, `VO-NNN`) holding spec, final path, provider, prompt, acceptance, status, provenance and review |
+| Providers | Use what each provider recommends (Dec 2026 research): **Ludo** — its CLI (files on disk, Unity `.meta`/`.anim` for spritesheets, `--dry-run` costs, `--max-credits` guard), MCP as fallback; **Meshy** — hosted MCP `https://mcp.meshy.ai/mcp` (the local npm MCP stops on 2027-03-15) and the Meshy CLI for downloads; **ElevenLabs** — hosted MCP `https://api.elevenlabs.io/v1/mcp` (the local server was archived in Aug 2026), REST with `ELEVENLABS_API_KEY` as fallback; **Unity AI Generators** — a hand-off (agent prepares, Head of Studio generates in the Editor), automated only if the Unity CLI exposes a command |
+| Keys | Never in the repository: `.mcp.json` gets server URLs only (added by `/studio-start` with approval); OAuth through `/mcp`; keys in environment variables |
+| Paid generation | Batches with an estimated cost and one approval (`paid_approval: batch`, alternatives `every-call`, `within-budget`); per-provider `budget_per_session`; exceeding it stops and asks |
+| Local fallback | `placeholder.py` (Python standard library): readable placeholders in the bible's palette so a prototype stays playable; status `placeholder`; a later approved asset replaces the file in place so references survive |
+| Tools | Generating specialists inherit all tools (MCP tools included) but not `Agent`; leads inherit all tools and brief their specialists |
+| Originality | Prompts never name living artists, franchises, brands, trademarks or real games; provenance records the licence note per provider plan |
+
+## 12. Open questions
+
+- Phase 0.5.0: QA and Publishing & LiveOps rosters, playtest and bug formats, test automation in CI,
+  KPIs and analytics events, soft-launch and launch checklists, store listing; the optional modules.

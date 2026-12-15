@@ -11,5 +11,5 @@ subfolder. Rules also load into non-fork subagents. Keep them short: they cost c
 | `editor-code.md` | `**/Editor/**/*.cs` |
 | `tests.md` | `**/Tests/**/*.cs`, `**/*Tests.cs` |
 | `studio-documents.md` | `Studio/**/*.md` |
-
-Planned with later departments: shaders, generated assets, audio import.
+| `generated-assets.md` | `**/Assets/_Studio/Staging/**`, the asset lists |
+| `shaders.md` | `**/*.shader`, `*.hlsl`, `*.cginc`, `*.shadergraph`, `*.compute` |

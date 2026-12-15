@@ -28,6 +28,8 @@ while IFS= read -r version_file; do
   echo "  dep_input_system: $(has_dep com.unity.inputsystem "$manifest")"
   echo "  dep_addressables: $(has_dep com.unity.addressables "$manifest")"
   echo "  dep_unity_ai_generators: $(has_dep com.unity.ai.generators "$manifest")"
+  echo "  dep_gltfast: $(has_dep com.unity.cloud.gltfast "$manifest")"
+  echo "  staging_folder: $( [ -d "$project/Assets/_Studio/Staging" ] && echo present || echo none)"
   echo "  emreemiroglu_packages: $(grep -o '"com\.emreemiroglu\.[a-z]*"' "$manifest" 2>/dev/null | tr -d '"' | sed 's/com\.emreemiroglu\.//' | tr '\n' ' ')"
   echo "  application_identifiers: $(sed -n '/applicationIdentifier:/,/^  [a-zA-Z]/p' "$project/ProjectSettings/ProjectSettings.asset" 2>/dev/null | grep -E '^    [A-Za-z]+:' | sed 's/^ *//' | tr '\n' ' ')"
   echo "  runtime_scripts: $(find "$project/Assets" -name '*.cs' -not -path '*/Plugins/*' -not -path '*/Editor/*' 2>/dev/null | wc -l | tr -d ' ')"
@@ -37,6 +39,10 @@ done < <(find . -maxdepth 4 -path '*/Library' -prune -o -path '*/node_modules' -
 echo "mcp_config: $( [ -f .mcp.json ] && echo .mcp.json || echo none)"
 for provider in ludo meshy elevenlabs; do
   echo "mcp_$provider: $( (grep -qi "$provider" .mcp.json 2>/dev/null && echo configured) || echo not-found-in-.mcp.json)"
+done
+
+for tool in ludo meshy python3 ffmpeg npm; do
+  echo "cli_$tool: $(command -v "$tool" >/dev/null 2>&1 && echo yes || echo no)"
 done
 
 profile="Studio/head-of-studio.md"

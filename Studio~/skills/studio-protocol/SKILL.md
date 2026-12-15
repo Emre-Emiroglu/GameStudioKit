@@ -34,7 +34,7 @@ work depends on it:
 | `rigor` | Process depth (section 6) |
 | `art_style`, `platforms`, `genre`, `project` | Context for design, art and engineering decisions |
 | `modules` | Optional agents that are switched on |
-| `generation` | Asset-generation providers, paid-call confirmation and budget |
+| `generation` | Asset-generation providers (order of preference), paid approval mode (`batch` / `every-call` / `within-budget`), credit budget per provider |
 | `approvals` | What needs the Head of Studio's yes before it is written (section 3) |
 
 If the profile is missing or empty, stop and recommend `/studio-start`.
@@ -110,7 +110,8 @@ The one next step and who does it.
 | `Studio/Design/` | Game Design: `gdd.md` (game-designer), `systems/` (systems-designer), `levels/` (level-designer), `economy.md` (economy-designer), `ux.md` (ux-designer); `concept.md` (vision, pillars) owned by `creative-director` |
 | `Studio/Technical/` | Engineering: `tdd.md` (lead-programmer); `adr/`, `budgets.md`, `risks.md` owned by `technical-director` |
 | `Studio/Production/` | `producer`: `backlog.md` (tasks supplied by lead-programmer), `gates/`, `active.md` |
-| `Studio/Art/`, `Studio/Audio/` | Art + Technical Art, Audio |
+| `Studio/Art/` | `art-bible.md` and `asset-list.md` (art-director; the bible's Technical section: technical-art-lead) |
+| `Studio/Audio/` | `audio-bible.md` and `asset-list.md` (audio-director) |
 
 - **`Studio/Production/active.md` is the studio's memory.** Read it after a restart, `/clear` or context
   compaction before anything else. The producer updates it after every approved decision, finished

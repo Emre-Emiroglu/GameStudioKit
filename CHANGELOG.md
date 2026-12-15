@@ -1,3 +1,26 @@
+## [0.4.0] - 2026-12-15
+
+### Added
+- Art agents: `art-director` (lead; art bible, asset list, art review), `2d-artist`, `3d-artist`, `animator`
+- Technical Art agents: `technical-art-lead` (lead; technical section of the art bible, import validation, promotion from staging), `shader-artist`, `vfx-artist`
+- Audio agents: `audio-director` (lead; audio bible, audio asset list, review, mixing rules), `sound-designer`, `composer`
+- Workflows: `/art-bible`, `/audio-bible`, `/asset-list`, `/generate-asset` (batch, cost estimate, one approval, generation into `Assets/_Studio/Staging/<ID>/`, validation), `/asset-review` (Head of Studio decision, promotion with `.meta` files)
+- Providers (`.claude/gamestudiokit/providers/`): capabilities and choice rules, Ludo AI (CLI, MCP fallback), Meshy (hosted MCP + Meshy CLI downloads), ElevenLabs (hosted MCP, REST fallback), Unity AI Generators (hand-off), local
+- `providers/local/placeholder.py`: dependency-free placeholders — sprites, icons, spritesheets, tileable textures, OBJ primitives, SFX presets, music loops
+- Templates: `art-bible.md`, `audio-bible.md`, `asset-list.md`; knowledge checklist `asset-pipeline.md` (import settings for mobile)
+- Rules: generated assets (staging, provenance, approved batches), shaders
+- `/studio-start`: provider choice, paid approval mode, budgets per provider and provider setup steps; detection of the Ludo/Meshy CLIs, Python, ffmpeg, npm, glTFast and the staging folder
+
+### Changed
+- Head of Studio profile: `generation.paid_approval` (`batch` / `every-call` / `within-budget`) and `budget_per_session` per provider (an older `ask_before_paid_call: true` is read as `batch`)
+- `producer`, `studio-protocol`: art and audio workflows and document ownership
+
+### Fixed
+- N/A
+
+### Removed
+- N/A
+
 ## [0.3.0] - 2026-12-15
 
 ### Added

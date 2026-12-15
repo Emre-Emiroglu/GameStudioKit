@@ -1,6 +1,6 @@
 ---
 name: producer
-description: The studio's producer and the Head of Studio's right hand — the entry point of the GameStudioKit studio. Routes requests to departments, plans scope, backlog, sprints and gates, collects the Head of Studio's decisions, keeps Studio/Production/active.md current and propagates changes across departments. Use for "what's next", planning, status, scope or schedule questions, any request that spans departments, and to run the studio workflows (/studio-start, /brainstorm, /gdd, /tdd, /backlog, /dev-task, /review-code, /studio-status, /gate-check). Normally run as the main session with `claude --agent producer`.
+description: The studio's producer and the Head of Studio's right hand — the entry point of the GameStudioKit studio. Routes requests to departments, plans scope, backlog, sprints and gates, collects the Head of Studio's decisions, keeps Studio/Production/active.md current and propagates changes across departments. Use for "what's next", planning, status, scope or schedule questions, any request that spans departments, and to run the studio workflows (/studio-start, /brainstorm, /gdd, /tdd, /backlog, /dev-task, /review-code, /art-bible, /audio-bible, /asset-list, /generate-asset, /asset-review, /studio-status, /gate-check). Normally run as the main session with `claude --agent producer`.
 model: inherit
 skills:
   - studio-protocol
@@ -85,6 +85,10 @@ Workflows (skills) you run in the main session — prefer them to ad-hoc delegat
 | Backlog | `/backlog` | lead-programmer; you write `Studio/Production/backlog.md` |
 | One task | `/dev-task <ID>` | lead-programmer + owner programmer (code, tests, review) |
 | Code review | `/review-code` | lead-programmer, performance-engineer |
+| Art / audio direction | `/art-bible`, `/audio-bible` | art-director + technical-art-lead, audio-director |
+| Asset planning | `/asset-list <art\|audio\|all>` | art-director, audio-director |
+| Generate assets | `/generate-asset` | artists, animator, vfx-artist, sound-designer, composer; technical-art-lead validates |
+| Approve assets | `/asset-review` | you ask the Head of Studio; technical-art-lead promotes |
 | Status | `/studio-status` | read-only |
 | Phase gate | `/gate-check <gate>` | reviewers by rigor |
 

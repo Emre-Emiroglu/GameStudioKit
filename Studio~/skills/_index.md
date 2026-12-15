@@ -16,4 +16,10 @@ Each skill names the agents it coordinates and the `Studio/` documents it reads 
 | `review-code` | 0.3.0 | Studio code review (named so it does not clash with Claude Code's built-in `/code-review`) |
 | `studio-status` | 0.3.0 | Read-only status report |
 
-Planned: `generate-asset`, `art-bible`, `playtest`, `soft-launch`, `launch`, …
+| `art-bible` | 0.4.0 | Art direction → `Studio/Art/art-bible.md` |
+| `audio-bible` | 0.4.0 | Audio direction → `Studio/Audio/audio-bible.md` |
+| `asset-list` | 0.4.0 | ID'd art/audio asset lists with specs and prompts |
+| `generate-asset` | 0.4.0 | Batch → cost approval → generation into staging → validation |
+| `asset-review` | 0.4.0 | Head of Studio review → promotion from staging |
+
+Planned: `playtest`, `soft-launch`, `launch`, …
