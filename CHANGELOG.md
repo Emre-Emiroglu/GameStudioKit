@@ -1,3 +1,25 @@
+## [0.6.0] - 2026-12-15
+
+### Added
+- Studio hooks (`.claude/hooks/gamestudiokit/studio_hooks.py`, Python 3 standard library, fail-safe):
+  - **Session start** — profile essentials, `active.md`, tasks waiting in `review`, open critical/P0 bugs and staged assets without provenance are added to the context; suggests `/studio-start` when there is no profile
+  - **Protected files** — writes into `Library/PackageCache/` are denied; `ProjectVersion.txt`, secret and signing files, and installer-managed files ask the Head of Studio first
+  - **Staging and assets** — a `.meta` rewrite that changes its guid asks first; content outside staging that references staged assets, and staged files without provenance, get a note back to the agent
+  - **Document ownership** — a subagent writing a studio document outside its department (or the Head of Studio profile) asks first
+- Hook registration merged into `.claude/settings.json`: only GameStudioKit's entries (recognised by their command) are added, replaced or removed; everything else in the file is kept, and an invalid file is reported and left alone
+- Option to make the producer the default agent (`"agent": "producer"`, off by default); it is removed again only if GameStudioKit set it (`# default-agent:` in the install manifest)
+- Setup window toggles *Register studio hooks* (on) and *Make the producer the default agent* (off); shell installer flags `--no-hooks` and `--default-agent`
+- EditMode tests for the JSON reader/writer, the settings merge and the installer's settings step
+
+### Changed
+- `InstallOptions` gains `RegisterHooks` and `DefaultAgent` (the three-argument constructor keeps hooks on and the agent off)
+
+### Fixed
+- N/A
+
+### Removed
+- N/A
+
 ## [0.5.1] - 2026-12-15
 
 ### Added

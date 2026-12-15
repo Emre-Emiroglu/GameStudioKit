@@ -30,6 +30,11 @@ document skeleton and blocks in `CLAUDE.md` / `AGENTS.md`) from its `Studio~` fo
 6. **Package skills are copies.** *Sync Package Skills* / `--sync-package-skills <unity-project>` copies each
    package's `Skills~/<skill>` into `.claude/skills` (and `.agents/skills`), replacing earlier synced copies
    but never a skill folder the user created with the same name. Re-sync after updating packages.
+7. **`.claude/settings.json`: only GameStudioKit's hook entries change.** Hook handlers whose command contains
+   `gamestudiokit/studio_hooks.py` are replaced on every install (removed with *Register studio hooks* off /
+   `--no-hooks`); every other setting and hook is kept. `"agent": "producer"` is added only with *Make the
+   producer the default agent* / `--default-agent` and never over an agent the user set. Never hand-edit
+   GameStudioKit's hook entries — change the options and install again.
 
 ## Workflow
 
@@ -64,4 +69,7 @@ document skeleton and blocks in `CLAUDE.md` / `AGENTS.md`) from its `Studio~` fo
 | Studio block appears twice in CLAUDE.md | A marker line was edited or removed. Keep one begin/end pair, delete the other copy, install again. |
 | A package skill was skipped | A user-made skill folder with the same name exists in `.claude/skills`, or two packages ship the same skill name. |
 | "GameStudioKit package folder not found" | The package was copied into `Assets/` instead of installed through the Package Manager. |
+| Hooks do nothing (no studio state at session start, no write guards) | Python 3 is not on the PATH as `python3` or `python` (the hooks stay silent by design), the hooks were not registered (check `.claude/settings.json` for `gamestudiokit/studio_hooks.py`), or `.claude/hooks/gamestudiokit/studio_hooks.py` was deleted. Run `/hooks` in Claude Code to see what is registered. On Windows, Claude Code needs Git Bash for the hook command. |
+| `.claude/settings.json` Skip "not valid JSON" | The file has a syntax error (comments and trailing commas are not JSON). Fix it and install again; nothing was changed. |
+| Claude asks before writing a studio document or a `.claude/` file | The ownership and protected-file hooks: a subagent wrote outside its department, or an installed/managed file, `.meta` guid, `ProjectVersion.txt` or secret file is being changed. Approve if intended. |
 | Script: `sha256sum or shasum is required` | Install coreutils (Linux) or use Git Bash (Windows). |

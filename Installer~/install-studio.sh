@@ -9,12 +9,16 @@
 #   --repo <dir>                     Repository root (default: nearest folder above the current one with .git)
 #   --no-agents-mirror               Do not install .agents/skills and the AGENTS.md block
 #   --overwrite                      Replace managed files you modified or deleted
+#   --no-hooks                       Do not register the studio hooks in .claude/settings.json (removes ours)
+#   --default-agent                  Set "agent": "producer" in .claude/settings.json (removed again when
+#                                    omitted, only if GameStudioKit set it)
 #   --dry-run                        Print the plan, change nothing
 #   --sync-package-skills <project>  Also copy every package's Skills~/<skill> from the Unity project's
 #                                    Library/PackageCache and Packages folders into .claude/skills
 #   -h, --help                       Show this help
 #
-# Works with bash 3.2+ (macOS), Git Bash (Windows) and Linux. Needs sha256sum or shasum.
+# Works with bash 3.2+ (macOS), Git Bash (Windows) and Linux. Needs sha256sum or shasum; merging
+# .claude/settings.json needs Python 3 (as do the hooks themselves), otherwise that step is skipped.
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -33,8 +37,10 @@ mirror=1
 overwrite=0
 dry_run=0
 sync_project=""
+hooks=1
+default_agent=0
 
-usage() { sed -n '2,18p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -42,6 +48,8 @@ while [ $# -gt 0 ]; do
     --no-agents-mirror) mirror=0; shift ;;
     --overwrite) overwrite=1; shift ;;
     --dry-run) dry_run=1; shift ;;
+    --no-hooks) hooks=0; shift ;;
+    --default-agent) default_agent=1; shift ;;
     --sync-package-skills) sync_project="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
@@ -79,6 +87,9 @@ new_manifest="$work/new-manifest"
 shipped="$work/shipped"
 : > "$new_manifest"; : > "$shipped"
 if [ -f "$repo/$manifest_rel" ]; then grep -v '^#' "$repo/$manifest_rel" > "$old_manifest" || true; else : > "$old_manifest"; fi
+agent_before=0
+if [ -f "$repo/$manifest_rel" ] && grep -q '^# default-agent: ' "$repo/$manifest_rel"; then agent_before=1; fi
+agent_after=$agent_before
 
 recorded_hash() {
   awk -v p="$1" '{ i = index($0, "  "); if (i > 0 && substr($0, i + 2) == p) { print substr($0, 1, i - 1); exit } }' "$old_manifest"
@@ -169,6 +180,147 @@ install_block() { # block-source target-relative
   if [ "$dry_run" -eq 0 ]; then mkdir -p "$(dirname "$target")"; cp "$merged" "$target"; fi
 }
 
+# Same rules as SettingsMerge.cs: GameStudioKit's hook handlers (command contains the marker) are replaced,
+# everything else is kept; output matches SimpleJson.Serialize byte for byte.
+cat > "$work/merge_settings.py" <<'PY'
+import json, os, sys
+
+MARKER = "gamestudiokit/studio_hooks.py"
+
+class Raw(str):
+    pass
+
+def reject(name):
+    raise ValueError("invalid constant " + name)
+
+def load(path):
+    with open(path, encoding="utf-8-sig") as handle:
+        return json.loads(handle.read(), object_pairs_hook=dict, parse_float=Raw, parse_int=Raw, parse_constant=reject)
+
+def text(value):
+    out = ['"']
+    for ch in value:
+        if ch == '"': out.append('\\"')
+        elif ch == '\\': out.append('\\\\')
+        elif ch == '\n': out.append('\\n')
+        elif ch == '\r': out.append('\\r')
+        elif ch == '\t': out.append('\\t')
+        elif ch == '\b': out.append('\\b')
+        elif ch == '\f': out.append('\\f')
+        elif ord(ch) < 0x20: out.append('\\u%04x' % ord(ch))
+        else: out.append(ch)
+    out.append('"')
+    return "".join(out)
+
+def dump(value, depth=0):
+    pad, inner = "  " * depth, "  " * (depth + 1)
+    if value is None: return "null"
+    if value is True: return "true"
+    if value is False: return "false"
+    if isinstance(value, Raw): return str(value)
+    if isinstance(value, str): return text(value)
+    if isinstance(value, dict):
+        if not value: return "{}"
+        return "{\n" + ",\n".join(inner + text(k) + ": " + dump(v, depth + 1) for k, v in value.items()) + "\n" + pad + "}"
+    if isinstance(value, list):
+        if not value: return "[]"
+        return "[\n" + ",\n".join(inner + dump(v, depth + 1) for v in value) + "\n" + pad + "]"
+    if isinstance(value, int): return str(value)
+    raise ValueError("unsupported value")
+
+def own(handler):
+    return isinstance(handler, dict) and isinstance(handler.get("command"), str) and MARKER in handler["command"]
+
+def main():
+    target, spec_path, hooks_on, agent_on, agent_before, out = sys.argv[1:7]
+    if sys.version_info[0] < 3:
+        print("skip|python 3 required"); return
+    try:
+        exists = os.path.isfile(target)
+        settings = load(target) if exists else {}
+        if not isinstance(settings, dict): raise ValueError(".claude/settings.json is not a JSON object")
+        before = dump(settings) + "\n" if exists else None
+        hooks = settings.get("hooks")
+        if isinstance(hooks, dict):
+            removed_any = False
+            for event in list(hooks.keys()):
+                groups = hooks[event]
+                if not isinstance(groups, list): continue
+                removed_here = False
+                for index in range(len(groups) - 1, -1, -1):
+                    group = groups[index]
+                    if not isinstance(group, dict) or not isinstance(group.get("hooks"), list): continue
+                    kept = [h for h in group["hooks"] if not own(h)]
+                    if len(kept) == len(group["hooks"]): continue
+                    removed_here = True
+                    group["hooks"] = kept
+                    if not kept: del groups[index]
+                if removed_here and not groups: del hooks[event]
+                removed_any = removed_any or removed_here
+            if removed_any and not hooks: del settings["hooks"]
+        if hooks_on == "1" and os.path.isfile(spec_path):
+            spec = load(spec_path)
+            if not isinstance(spec, dict): raise ValueError("settings/hooks.json is not a JSON object")
+            spec_hooks = spec.get("hooks")
+            if isinstance(spec_hooks, dict) and spec_hooks:
+                hooks = settings.get("hooks")
+                if hooks is None:
+                    hooks = {}; settings["hooks"] = hooks
+                elif not isinstance(hooks, dict): raise ValueError('"hooks" is not an object')
+                for event, groups in spec_hooks.items():
+                    if not isinstance(groups, list): continue
+                    current = hooks.get(event)
+                    if current is None:
+                        current = []; hooks[event] = current
+                    elif not isinstance(current, list): raise ValueError("hooks.%s is not an array" % event)
+                    current.extend(groups)
+        note = ""
+        has_agent = "agent" in settings
+        ours = has_agent and settings["agent"] == "producer"
+        agent_after = "0"
+        if agent_on == "1":
+            if not has_agent:
+                settings["agent"] = "producer"; agent_after = "1"
+            elif ours:
+                agent_after = agent_before
+            else:
+                value = settings["agent"]
+                note = '"agent" is already set to %s; kept, producer not made the default' % (
+                    '"%s"' % value if isinstance(value, str) else "a non-string value")
+        elif agent_before == "1" and ours:
+            del settings["agent"]
+        after = dump(settings) + "\n"
+        changed = (bool(settings) if before is None else after != before)
+        kind = "Unchanged" if not changed else ("Create" if before is None else "Update")
+        if changed:
+            with open(out, "w", encoding="utf-8", newline="") as handle: handle.write(after)
+        print("%s|%s|%s" % (kind, agent_after, note))
+    except (ValueError, OSError) as error:
+        print("invalid|" + str(error).replace("|", "/").replace("\n", " "))
+
+main()
+PY
+
+install_settings() {
+  local target=".claude/settings.json" py="" result kind note
+  py="$(command -v python3 || command -v python || true)"
+  if [ -z "$py" ]; then
+    report Skip "$target" "Python 3 not found; hooks not registered (the hooks need Python 3 too)"; return 0
+  fi
+  if ! result="$("$py" "$work/merge_settings.py" "$repo/$target" "$source_root/settings/hooks.json" "$hooks" "$default_agent" "$agent_before" "$work/settings.json" 2>/dev/null)"; then
+    report Skip "$target" "Python 3 could not run; hooks not registered"; return 0
+  fi
+  kind="${result%%|*}"; result="${result#*|}"
+  case "$kind" in
+    skip) report Skip "$target" "$result"; return 0 ;;
+    invalid) report Skip "$target" "not valid JSON, hooks not registered — fix the file and install again ($result)"; return 0 ;;
+  esac
+  agent_after="${result%%|*}"; note="${result#*|}"
+  [ "$kind" = "Unchanged" ] && return 0
+  report "$kind" "$target" "$note"
+  if [ "$dry_run" -eq 0 ]; then mkdir -p "$repo/.claude"; cp "$work/settings.json" "$repo/$target"; fi
+}
+
 echo "GameStudioKit $version -> $repo$([ "$dry_run" -eq 1 ] && echo ' (dry run)')"
 
 install_managed agents .claude/agents
@@ -180,6 +332,7 @@ install_managed library .claude/gamestudiokit
 install_seed seed
 install_block blocks/CLAUDE.md CLAUDE.md
 [ "$mirror" -eq 1 ] && install_block blocks/AGENTS.md AGENTS.md
+install_settings
 
 # Files installed earlier that the package no longer ships.
 while IFS= read -r line; do
@@ -197,7 +350,7 @@ done < "$old_manifest"
 
 if [ "$dry_run" -eq 0 ]; then
   mkdir -p "$(dirname "$repo/$manifest_rel")"
-  { echo "# GameStudioKit $version"; awk '{ i = index($0, "  "); print substr($0, i + 2) "\t" $0 }' "$new_manifest" | LC_ALL=C sort | cut -f 2-; } > "$repo/$manifest_rel"
+  { echo "# GameStudioKit $version"; [ "$agent_after" = "1" ] && echo "# default-agent: producer"; awk '{ i = index($0, "  "); print substr($0, i + 2) "\t" $0 }' "$new_manifest" | LC_ALL=C sort | cut -f 2-; } > "$repo/$manifest_rel"
 fi
 
 if [ -n "$sync_project" ]; then
@@ -230,5 +383,5 @@ if [ -n "$sync_project" ]; then
 fi
 
 echo "Done."
-[ "$dry_run" -eq 0 ] && echo "Next: in $repo start the studio with 'claude --agent producer' and run /studio-start."
+[ "$dry_run" -eq 0 ] && echo "Next: in $repo start the studio with $([ "$agent_after" = "1" ] && echo "'claude'" || echo "'claude --agent producer'") and run /studio-start."
 exit 0

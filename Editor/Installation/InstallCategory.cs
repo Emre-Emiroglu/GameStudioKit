@@ -10,6 +10,8 @@ namespace GameStudioKit.Editor.Installation
         /// <summary>Starting file for the user: written once when missing, never updated or tracked.</summary>
         Seed,
         /// <summary>A marked block inside a user file (CLAUDE.md, AGENTS.md): only the text between the markers is replaced.</summary>
-        Block
+        Block,
+        /// <summary>GameStudioKit's hook registrations (and optional default agent) merged into <c>.claude/settings.json</c>.</summary>
+        Settings
     }
 }

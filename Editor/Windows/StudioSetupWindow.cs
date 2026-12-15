@@ -21,10 +21,11 @@ namespace GameStudioKit.Editor.Windows
         private const float MinWidth = 520;
         private const float MinHeight = 420;
         private const string IncludeAgentsMirrorKey = "GameStudioKit.IncludeAgentsMirror";
+        private const string RegisterHooksKey = "GameStudioKit.RegisterHooks";
         private const string PackageNotFoundMessage = "GameStudioKit package folder not found. Install the package through the Package Manager (git URL), not by copying it into Assets.";
         private const string OverwriteDialogTitle = "Overwrite your changes?";
         private const string OverwriteDialogMessage = "Files you modified or deleted in .claude/ will be replaced by the package versions. This cannot be undone without version control.";
-        private const string NextStepMessage = "Start the studio from the repository root with 'claude --agent producer' and run /studio-start.";
+        private const string NextStepMessage = "Start the studio from the repository root with 'claude --agent producer' (or just 'claude' when the producer is the default agent) and run /studio-start.";
         private const string NoPackageSkillsMessage = "No package ships a Skills~ folder.";
         #endregion
 
@@ -32,6 +33,8 @@ namespace GameStudioKit.Editor.Windows
         private string _repositoryRoot;
         private bool _includeAgentsMirror;
         private bool _overwriteModified;
+        private bool _registerHooks;
+        private bool _defaultAgent;
         private InstallPlan _plan;
         private string _error;
         private Vector2 _scroll;
@@ -50,6 +53,8 @@ namespace GameStudioKit.Editor.Windows
         {
             _repositoryRoot = StudioPaths.FindRepositoryRoot(GetUnityProjectRoot());
             _includeAgentsMirror = EditorPrefs.GetBool(IncludeAgentsMirrorKey, true);
+            _registerHooks = EditorPrefs.GetBool(RegisterHooksKey, true);
+            _defaultAgent = !string.IsNullOrEmpty(_repositoryRoot) && InstallManifest.Load(_repositoryRoot).DefaultAgentSet;
             RefreshPlan();
         }
 
@@ -102,6 +107,12 @@ namespace GameStudioKit.Editor.Windows
             _includeAgentsMirror = EditorGUILayout.ToggleLeft(
                 "Mirror skills into .agents/skills and add an AGENTS.md block (Codex, Cursor, Gemini…)",
                 _includeAgentsMirror);
+            _registerHooks = EditorGUILayout.ToggleLeft(
+                "Register studio hooks in .claude/settings.json (session state, write guards; needs Python 3)",
+                _registerHooks);
+            _defaultAgent = EditorGUILayout.ToggleLeft(
+                "Make the producer the default agent (\"agent\": \"producer\" in .claude/settings.json)",
+                _defaultAgent);
             _overwriteModified = EditorGUILayout.ToggleLeft(
                 "Overwrite files I modified or deleted", _overwriteModified);
 
@@ -109,6 +120,7 @@ namespace GameStudioKit.Editor.Windows
                 return;
 
             EditorPrefs.SetBool(IncludeAgentsMirrorKey, _includeAgentsMirror);
+            EditorPrefs.SetBool(RegisterHooksKey, _registerHooks);
             RefreshPlan();
         }
 
@@ -231,7 +243,8 @@ namespace GameStudioKit.Editor.Windows
                 return null;
 
             string source = Path.Combine(package.resolvedPath, StudioLayout.SourceFolderName);
-            InstallOptions options = new InstallOptions(_includeAgentsMirror, _overwriteModified, package.version);
+            InstallOptions options = new InstallOptions(_includeAgentsMirror, _overwriteModified, package.version,
+                _registerHooks, _defaultAgent);
 
             return new StudioInstaller(source, _repositoryRoot, options);
         }

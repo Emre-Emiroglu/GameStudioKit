@@ -25,7 +25,7 @@ can ask questions. Follow the studio protocol (`studio-protocol` skill).
 | `application_identifiers` lists Android / iPhone with a non-template id | those `platforms` |
 | `dep_unity_ai_generators: yes` | provider `unity-ai` available |
 | `mcp_<provider>: configured` or `cli_ludo: yes` / `cli_meshy: yes` | that provider likely set up (verify in `/generate-asset`) |
-| `python3: no` | `local` placeholders need Python 3 — tell the Head of Studio |
+| `python3: no` | `local` placeholders and the studio hooks (session state, write guards) need Python 3 — tell the Head of Studio |
 | several Unity projects | ask which one the studio works on |
 | `runtime_scripts` > 0 or files under `Studio/Design` | existing project; otherwise new |
 

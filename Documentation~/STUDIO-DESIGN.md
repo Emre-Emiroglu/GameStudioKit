@@ -160,13 +160,13 @@ Documentation~/         this decision log
   `AGENTS.md`.
 - **Package skill sync** copies every package's `Skills~/<skill>` into `.claude/skills` (and
   `.agents/skills`), never replacing a user-made skill folder.
-- Hook registration in `.claude/settings.json` is deferred (0.6.0).
+- Hook registration in `.claude/settings.json` is merged from `Studio~/settings/hooks.json` (0.6.0, section 14).
 
 ## 9. Leadership and agent conventions (0.2.0)
 
 | Topic | Decision |
 |---|---|
-| Entry point | The main session runs **as** `producer` (`claude --agent producer`): subagents cannot ask the user questions, so the agent that talks to the Head of Studio must be the main thread. A plain session still works: it delegates to `producer` and relays questions. Making it the default (`"agent": "producer"` in `.claude/settings.json`) comes with the settings merge in 0.6.0 |
+| Entry point | The main session runs **as** `producer` (`claude --agent producer`): subagents cannot ask the user questions, so the agent that talks to the Head of Studio must be the main thread. A plain session still works: it delegates to `producer` and relays questions. Making it the default (`"agent": "producer"` in `.claude/settings.json`) is an install option since 0.6.0, off by default |
 | Memory | Studio documents only (`Studio/`, `active.md`); agent `memory:` stays off so no hidden state contradicts the documents |
 | Model | Every agent uses `model: inherit`; the Head of Studio picks cost and quality with the session model |
 | `/studio-start` | Detect first (`detect-project.sh` prints observations, never verdicts), then at most three rounds of multiple-choice questions, a confirmation table, and only then the writes |
@@ -232,8 +232,18 @@ of Studio chooses per project. This supersedes the "Done" rows of §10 and §12.
 | QA | `/qa-pass` uses manual checklists in `manual`; `test-automation-engineer` is briefed only in `critical`/`full` or on request |
 | Source of truth | `studio-protocol` section 9; all agents and workflows refer to it |
 
-## 14. Open questions
+## 14. Hooks and settings (0.6.0)
 
-- Phase 0.6.0: which hooks (session start, document guards, asset/staging checks, protected files), how
-  they are registered in `.claude/settings.json` without touching user settings, and making `producer`
-  the default agent.
+| Topic | Decision |
+|---|---|
+| Hooks | Four, in one script `studio_hooks.py` with subcommands: **session start** (SessionStart, every source) adds the studio state to the context; **protected files** and **document ownership** (PreToolUse on Write/Edit/MultiEdit/NotebookEdit) answer `deny` for `Library/PackageCache/` and `ask` for `ProjectVersion.txt`, secret/signing files, installer-managed files, `.meta` guid changes and a subagent writing outside its department; **staging/assets** (PostToolUse) adds `additionalContext` when content outside staging references staged assets or a staged file has no provenance |
+| Language | Python 3, standard library only (the local placeholder generator already needs it). The command finds `python3` or `python` and ends with `\|\| true`; any error exits 0 with no output, so a missing Python or a broken hook never blocks a session |
+| Ownership scope | Checked only for subagent calls (`agent_id` present): the main session (the producer, talking to the Head of Studio) writes after approval anyway. Unknown agents (built-ins, other packages) are not checked. A violation asks, it does not deny |
+| Registration | `Studio~/settings/hooks.json` is merged into `.claude/settings.json` by both installers with the same rules and byte-identical output: handlers whose command contains `gamestudiokit/studio_hooks.py` are removed, emptied groups/events dropped, the shipped groups appended; key order and number text are kept; invalid JSON is reported and left untouched. No Newtonsoft dependency (`SimpleJson`) |
+| Default agent | Option, off by default. Sets `"agent": "producer"` only when no agent is set; recorded as `# default-agent: producer` in the install manifest, so unticking removes it only when GameStudioKit added it |
+| Not verified yet | Runs inside a real Claude Code session (formats checked against the hooks reference); Windows without Git Bash (hooks then run in PowerShell and fail silently) |
+
+## 15. Open questions
+
+- Phase 1.0.0: CoreGameTemplate depending on GameStudioKit, a studio dashboard window and TaskManagement
+  integration.

@@ -4,8 +4,8 @@ GameStudioKit is a Unity package that installs an agent-based AI game studio int
 audio, QA, publishing) take a game from concept through GDD, TDD and backlog to development, asset
 generation, soft launch and live ops — the way a real studio does, with your approval at every gate.
 
-> **Status: 0.5.0 — full roster.** All eight departments (31 core agents) and the four optional modules
-> (6 agents) are in place, from concept to live ops. Next: hooks and settings registration, then 1.0
+> **Status: 0.6.0 — full roster with hooks.** All eight departments (31 core agents) and the four optional
+> modules (6 agents) are in place, from concept to live ops, with session and write-guard hooks. Next: 1.0
 > (see [ROADMAP.md](ROADMAP.md)).
 
 ## Features
@@ -24,6 +24,10 @@ generation, soft launch and live ops — the way a real studio does, with your a
   hand-off, plus free local placeholders (Python, no dependencies). Batches with cost estimates and one
   approval, a per-provider credit budget, a staging folder, import validation and a provenance record for
   every generated asset.
+* **Hooks** (Python 3, optional): every session starts with the studio's state (profile, `active.md`, tasks
+  waiting for your check, critical bugs, staged assets without provenance); writes to the package cache are
+  blocked, and protected files, `.meta` GUID changes and studio documents outside an agent's department ask
+  you first. Registered in `.claude/settings.json` next to your own settings.
 * **Safe installer**: tracks every installed file in a manifest; updates never overwrite files you modified,
   and `CLAUDE.md` / `AGENTS.md` only get a marked block.
 * **Other agent clients**: skills mirrored into `.agents/skills` and an `AGENTS.md` block (optional).
@@ -97,10 +101,18 @@ bash <path-to-package>/Installer~/install-studio.sh --sync-package-skills <unity
 | `Studio~/library` | `.claude/gamestudiokit/` | managed |
 | `Studio~/seed` | `Studio/` | created once, never updated |
 | `Studio~/blocks` | block in `CLAUDE.md` / `AGENTS.md` | only the block is replaced |
+| `Studio~/settings/hooks.json` | hook entries in `.claude/settings.json` | only GameStudioKit's entries are replaced |
 
 **Managed** files are recorded with their hash in `.claude/gamestudiokit/install-manifest.txt`. On update a
 file is replaced only if you have not modified it; files you modified or deleted are kept (unless you tick
 *Overwrite files I modified or deleted*), and files the package no longer ships are removed only while unmodified.
+
+**Settings**: *Register studio hooks* (on by default; `--no-hooks` in the shell installer) merges the hook
+entries into `.claude/settings.json` — hook entries whose command contains `gamestudiokit/studio_hooks.py`
+are GameStudioKit's, everything else stays as you wrote it. The hooks need Python 3 (`python3` or `python`
+on the PATH); without it they do nothing. *Make the producer the default agent* (off by default;
+`--default-agent`) adds `"agent": "producer"` so a plain `claude` starts as the producer; it is never set
+over an agent you chose, and unticking it removes it only if GameStudioKit added it.
 
 ## Using with AI assistants (Claude Skill)
 The package ships an [Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview) in

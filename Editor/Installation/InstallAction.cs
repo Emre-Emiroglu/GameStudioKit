@@ -25,7 +25,7 @@ namespace GameStudioKit.Editor.Installation
         public string TargetPath => _targetPath;
         /// <summary>Human readable explanation, mostly for skipped files.</summary>
         public string Reason => _reason;
-        /// <summary>Full text to write for <see cref="InstallCategory.Block"/> actions; otherwise null.</summary>
+        /// <summary>Full text to write for <see cref="InstallCategory.Block"/> and <see cref="InstallCategory.Settings"/> actions; otherwise null.</summary>
         public string Content => _content;
         /// <summary>True when applying the action writes or deletes a file.</summary>
         public bool ChangesDisk => _kind is InstallActionKind.Create or InstallActionKind.Update or

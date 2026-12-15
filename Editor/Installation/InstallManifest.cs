@@ -18,6 +18,7 @@ namespace GameStudioKit.Editor.Installation
         public const string RelativePath = ".claude/gamestudiokit/install-manifest.txt";
         private const string HeaderPrefix = "# GameStudioKit ";
         private const string Separator = "  ";
+        private const string DefaultAgentPrefix = "# default-agent: ";
         #endregion
 
         #region ReadonlyFields
@@ -27,6 +28,8 @@ namespace GameStudioKit.Editor.Installation
         #region Getters
         /// <summary>Recorded target paths and hashes.</summary>
         public IReadOnlyDictionary<string, string> Entries => _entries;
+        /// <summary>True when GameStudioKit set <c>"agent"</c> in <c>.claude/settings.json</c> and may remove it again.</summary>
+        public bool DefaultAgentSet { get; set; }
         #endregion
 
         #region Executes
@@ -41,6 +44,12 @@ namespace GameStudioKit.Editor.Installation
 
             foreach (string line in File.ReadAllLines(path))
             {
+                if (line.StartsWith(DefaultAgentPrefix, StringComparison.Ordinal))
+                {
+                    manifest.DefaultAgentSet = true;
+                    continue;
+                }
+
                 if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal))
                     continue;
 
@@ -62,6 +71,9 @@ namespace GameStudioKit.Editor.Installation
             StringBuilder builder = new StringBuilder();
 
             builder.Append(HeaderPrefix).Append(packageVersion).Append('\n');
+
+            if (DefaultAgentSet)
+                builder.Append(DefaultAgentPrefix).Append(SettingsMerge.DefaultAgent).Append('\n');
 
             foreach (KeyValuePair<string, string> entry in _entries.OrderBy(pair => pair.Key, StringComparer.Ordinal))
                 builder.Append(entry.Value).Append(Separator).Append(entry.Key).Append('\n');

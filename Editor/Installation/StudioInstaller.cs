@@ -24,6 +24,7 @@ namespace GameStudioKit.Editor.Installation
         private const string ReasonSeedExists = "seed file exists, never updated";
         private const string ReasonOverwriteModified = "your changes are replaced";
         private const string ReasonOrphan = "no longer shipped";
+        private const string ReasonInvalidSettings = "not valid JSON, hooks not registered — fix the file and install again";
         private static readonly string[] IgnoredFileNames = { ".DS_Store", "Thumbs.db" };
         #endregion
 
@@ -88,6 +89,8 @@ namespace GameStudioKit.Editor.Installation
                 }
             }
 
+            actions.Add(PlanSettings(previous, next));
+
             foreach (KeyValuePair<string, string> entry in previous.Entries.OrderBy(pair => pair.Key, StringComparer.Ordinal))
             {
                 if (shipped.Contains(entry.Key))
@@ -116,7 +119,7 @@ namespace GameStudioKit.Editor.Installation
                     case InstallActionKind.Overwrite:
                         Directory.CreateDirectory(Path.GetDirectoryName(target) ?? _repositoryRoot);
 
-                        if (action.Category == InstallCategory.Block)
+                        if (action.Category == InstallCategory.Block || action.Category == InstallCategory.Settings)
                             File.WriteAllText(target, action.Content, new UTF8Encoding(false));
                         else
                             File.Copy(action.SourcePath, target, true);
@@ -199,6 +202,37 @@ namespace GameStudioKit.Editor.Installation
             File.Exists(StudioPaths.ToAbsolute(_repositoryRoot, target))
                 ? new InstallAction(InstallActionKind.Unchanged, InstallCategory.Seed, source, target, ReasonSeedExists)
                 : new InstallAction(InstallActionKind.Create, InstallCategory.Seed, source, target);
+
+        private InstallAction PlanSettings(InstallManifest previous, InstallManifest next)
+        {
+            string target = SettingsMerge.RelativePath;
+            string absolute = StudioPaths.ToAbsolute(_repositoryRoot, target);
+            string specPath = ToSourcePath(SettingsMerge.SpecPath);
+            string existing = File.Exists(absolute) ? File.ReadAllText(absolute) : null;
+            string spec = File.Exists(specPath) ? File.ReadAllText(specPath) : null;
+            next.DefaultAgentSet = previous.DefaultAgentSet;
+
+            SettingsMergeResult result;
+
+            try
+            {
+                result = SettingsMerge.Merge(existing, spec, _options.RegisterHooks, _options.DefaultAgent,
+                    previous.DefaultAgentSet);
+            }
+            catch (FormatException exception)
+            {
+                return new InstallAction(InstallActionKind.Skip, InstallCategory.Settings, specPath, target,
+                    $"{ReasonInvalidSettings} ({exception.Message})");
+            }
+
+            next.DefaultAgentSet = result.AgentSet;
+
+            InstallActionKind kind = !result.Changed
+                ? InstallActionKind.Unchanged
+                : existing == null ? InstallActionKind.Create : InstallActionKind.Update;
+
+            return new InstallAction(kind, InstallCategory.Settings, specPath, target, result.Note, result.Content);
+        }
 
         private InstallAction PlanBlock(string source, string target)
         {

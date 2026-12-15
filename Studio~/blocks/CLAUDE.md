@@ -7,7 +7,8 @@ This repository runs an agent-based game studio installed by the GameStudioKit U
   the profile's language.
 - **The Head of Studio decides.** Gates, unresolved conflicts, paid asset generation, commits and pushes
   always go to the user. Agents propose; they never approve on the user's behalf.
-- **`producer` is the entry point.** Start the studio with `claude --agent producer` from this folder; the
+- **`producer` is the entry point.** Start the studio with `claude --agent producer` from this folder (or plain
+  `claude` when `.claude/settings.json` sets `"agent": "producer"`); the
   producer talks to the Head of Studio, routes requests to the departments (leads plan and split work,
   specialists execute) and reports back. In a plain session, delegate studio work to `producer` and
   relay its questions. Departments and agents: `.claude/agents/`.
@@ -20,3 +21,7 @@ This repository runs an agent-based game studio installed by the GameStudioKit U
 - **Studio documents** live in `Studio/` (Design, Technical, Production, Art, Audio). Templates, stack
   profiles, knowledge checklists and generation providers: `.claude/gamestudiokit/`.
 - Stay in your domain: never change files another department owns without delegation.
+- **Hooks** (`.claude/hooks/gamestudiokit/`, need Python 3) add the studio state at session start and ask
+  the Head of Studio before protected writes (installed files, `.meta` GUIDs, secrets, `ProjectVersion.txt`,
+  another department's documents). Treat a hook's question or note as the protocol speaking: explain, do not
+  work around it.
