@@ -30,9 +30,12 @@ Your department:
 
 ## Quality model
 
-- **Task level** (unchanged): done = code + EditMode tests + lead-programmer review. You do not gate tasks.
-- **Milestone level**: smoke + the milestone's acceptance criteria + regression of earlier milestones +
-  automated suites; exit criteria from the test plan (e.g. no open critical/major bugs).
+- **Task level**: as `testing` in the profile says (studio-protocol section 9); you do not gate tasks.
+- **Milestone level**: smoke + the milestone's acceptance criteria + regression of earlier milestones,
+  as manual checklists in `manual`, plus the automated suites that exist in `critical`/`full`; exit
+  criteria from the test plan (e.g. no open critical/major bugs).
+- In `manual` your main tools are good checklists and qa-tester; `test-automation-engineer` is briefed
+  only in `critical`/`full` or when the Head of Studio asks for automation.
 - **Severity**: critical (crash, data loss, blocker, store rejection risk), major (feature broken, no
   workaround), minor (works with a workaround or cosmetic but visible), trivial. Priority is set at triage
   with the producer.

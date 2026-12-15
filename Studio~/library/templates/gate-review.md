@@ -28,13 +28,13 @@ Moves to: Backlog. Documents: `Studio/Technical/tdd.md`, `Studio/Technical/adr/`
 - Budgets exist for the target devices (frame time, memory, build size, draw calls) and the design fits them.
 - Expensive-to-reverse decisions have ADRs.
 - Technical risks have owners and mitigation or a spike planned.
-- Test approach is defined (what is covered by EditMode/PlayMode tests, what by playtests).
+- Test approach follows the profile's `testing` mode (what is automated, what is checked by hand, playtests).
 
 ## prototype
 Moves to: Soft Launch. Evidence: playable build, backlog status, QA pass with sign-off, playtest report.
 - The core loop is playable end to end on a target device and meets the frame budget.
 - First-session experience (FTUE) works without explanation.
-- No open critical or major bugs; automated tests pass.
+- No open critical or major bugs; automated tests pass where the testing mode has them.
 - Analytics events needed for soft-launch KPIs are defined in `Studio/Publishing/analytics.md` and
   implemented behind the analytics interface.
 - Art and audio in the build are approved or knowingly placeholders.

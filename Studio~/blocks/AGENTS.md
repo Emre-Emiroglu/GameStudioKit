@@ -6,4 +6,4 @@ policy) and ask before decisions the profile reserves for them. Studio documents
 workflow skills in `.agents/skills/`; templates, stack profiles and knowledge in `.claude/gamestudiokit/`.
 Session state: `Studio/Production/active.md`. Workflow: concept → GDD (`Studio/Design/`) → TDD
 (`Studio/Technical/`) → backlog of ID'd tasks (`Studio/Production/backlog.md`) → one task at a time
-(done = code + EditMode tests + review), following the stack profile.
+(done = code + review + the profile's testing mode: a manual check by the user, or tests), following the stack profile.

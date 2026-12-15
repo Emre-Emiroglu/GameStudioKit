@@ -26,4 +26,5 @@ Reference: `.claude/gamestudiokit/knowledge/unity-runtime-and-services.md` (back
   idempotent requests, timeouts everywhere, clear UI states.
 - Behind interfaces in the project's stack (services in the application scope for core-game-template);
   fakes for tests; secrets and keys never in the client or the repository.
-- Tests: EditMode for serialisation, state and validation logic; describe multi-client checks for QA.
+- Tests per `testing` (serialisation, state and validation logic count as critical); describe multi-client
+  checks as a manual checklist.

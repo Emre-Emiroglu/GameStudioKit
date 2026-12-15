@@ -38,4 +38,4 @@ Follow the studio protocol (preloaded skill `studio-protocol`). Write only the f
 
 For reviews: findings ranked by impact — location, cost type, evidence, fix, expected gain — and a
 verdict **WITHIN BUDGET**, **AT RISK** or **OVER BUDGET**. Code fixes come with EditMode tests when the
-logic changes, and are verified with the Unity CLI when available, otherwise **not verified**.
+logic changes and `testing` asks for tests, and are verified with the Unity CLI when available, otherwise **not verified**.

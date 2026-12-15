@@ -22,8 +22,8 @@ is the producer's document: `Studio/Production/backlog.md` (template
 Delegate to `lead-programmer`, no files written: tasks for the milestone (or the system/argument) from
 TDD §3 and §10, in the backlog task format — ID, title, owner, size (S/M), depends on, refs, goal,
 acceptance criteria, notes. Rules for the breakdown: one task per `/dev-task` session; foundation tasks
-first; every task testable; acceptance criteria from the system documents plus "EditMode tests cover
-…" where logic is involved.
+first; every task checkable; acceptance criteria from the system documents; a manual test per task;
+"EditMode tests cover …" and `Tests: yes` only where `testing` (protocol section 9) asks for tests.
 
 Check the breakdown yourself: no dependency cycles, every Must system covered, owners exist in
 `.claude/agents/` (a missing owner → protocol "Missing agents"), nothing bigger than M.

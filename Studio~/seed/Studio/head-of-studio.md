@@ -7,6 +7,7 @@ language: en                  # language the studio talks to you in
 document_language: en         # language of studio documents under Studio/ (agent and skill files stay English)
 stack_profile: core-game-template   # core-game-template | generic-unity
 rigor: minimal                # minimal | standard | full
+testing: manual               # manual | critical | full — how much automated test code the studio writes
 art_style: both               # 2d | 3d | both
 platforms: [android, ios]
 genre: ""

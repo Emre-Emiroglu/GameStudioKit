@@ -32,6 +32,7 @@ work depends on it:
 | `document_language` | Language of studio documents under `Studio/` (agent and skill files stay English) |
 | `stack_profile` | Architecture rules: `.claude/gamestudiokit/profiles/stacks/<profile>.md` |
 | `rigor` | Process depth (section 6) |
+| `testing` | How much automated test code is written and when a task is done (section 9) |
 | `art_style`, `platforms`, `genre`, `project` | Context for design, art and engineering decisions |
 | `modules` | Optional agents that are switched on |
 | `generation` | Asset-generation providers (order of preference), paid approval mode (`batch` / `every-call` / `within-budget`), credit budget per provider |
@@ -130,3 +131,24 @@ The one next step and who does it.
 A department whose agent is not installed (an optional module that is off, or a phase not shipped yet)
 is reported, not improvised: tell the Head of Studio which agent is missing and offer to do the work in
 the main session instead, with the same protocol.
+
+## 9. Testing
+
+Test code costs tokens and time, and many game teams test by hand. `testing` in the profile decides how
+much automated test code the studio writes. It is the single source of truth for every agent and workflow.
+
+| | `manual` (default) | `critical` | `full` |
+|---|---|---|---|
+| Test code | None | EditMode tests only for risky pure logic: save/load and data migration, currency and economy formulas, progression and unlock rules, and any task marked `Tests: yes` | EditMode tests for all new logic; QA adds PlayMode/integration tests and CI |
+| Every task ends with | A **manual test checklist**: numbered Editor/device steps with expected results | Checklist + the marked tests | Tests + a checklist for what tests cannot cover |
+| Task is done when | Code + lead review (+ compile when the Unity CLI is available) → status `review`; `done` after the Head of Studio runs the checklist and confirms | As `manual`, plus the marked tests pass (or are honestly "not run") | Code + passing tests + review |
+| Bug fix is done when | The reproduction steps no longer reproduce (the Head of Studio or qa-tester confirms) | + a regression test when the bug is in critical logic | + a regression test that fails before the fix |
+| Milestone QA (`/qa-pass`) | Manual smoke, acceptance and regression checklists | + the automated suites that exist | + all automated suites and CI |
+
+- A task's `Tests: yes | no` field overrides the mode for that task (set by the lead-programmer with the
+  Head of Studio's approval in `/dev-task`'s plan).
+- In `manual`, never write test code or create test assemblies unless the Head of Studio asks for it.
+- Compiling is always checked when the Unity CLI is available — it is cheap and catches most mistakes.
+- A good manual checklist is short (3–8 steps), starts from a stated state (fresh install, a save with …),
+  names exactly what to press, and says what must be seen or heard.
+

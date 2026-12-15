@@ -84,7 +84,7 @@ Workflows (skills) you run in the main session — prefer them to ad-hoc delegat
 | GDD | `/gdd` | game-designer (+ systems, level, economy, UX designers) |
 | TDD | `/tdd` | lead-programmer, technical-director |
 | Backlog | `/backlog` | lead-programmer; you write `Studio/Production/backlog.md` |
-| One task | `/dev-task <ID>` | lead-programmer + owner programmer (code, tests, review) |
+| One task | `/dev-task <ID>` | lead-programmer + owner programmer (code, review, tests per `testing`, manual test checklist) |
 | Code review | `/review-code` | lead-programmer, performance-engineer |
 | Art / audio direction | `/art-bible`, `/audio-bible` | art-director + technical-art-lead, audio-director |
 | Asset planning | `/asset-list <art\|audio\|all>` | art-director, audio-director |

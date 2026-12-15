@@ -73,7 +73,7 @@ mediators, controllers, handlers, signals (owner scope, payload), pooled objects
 
 ## Verification
 
-Compile and run EditMode tests with the Unity CLI when it is installed (`unity-cli` skill:
+Compile, and run the EditMode tests the project has (per the profile's `testing` mode), with the Unity CLI when it is installed (`unity-cli` skill:
 `unity status`, `unity recompile`, `unity test`). Play from the bootstrap scene, twice in a row, to catch
 static state surviving with Domain Reload disabled. If no Unity CLI or Editor is reachable, say the
 change is **not verified** and list what the Head of Studio should check in the Editor.

@@ -29,7 +29,7 @@ Before the TDD (and before a task in an unfamiliar area) the lead-programmer rec
 3. **Events across features.** C# events or a small typed event bus; every subscribe has an unsubscribe
    (`OnEnable`/`OnDisable` or `Initialize`/`Dispose`).
 4. **Assemblies.** At least `<Game>.Runtime`, `<Game>.Editor` (Editor platform only) and
-   `<Game>.Tests.EditMode`; reference by name.
+   `<Game>.Tests.EditMode` when the testing mode uses tests; reference by name.
 5. **Async** with cancellation tied to object lifetime; no fire-and-forget without error handling.
 6. **Pooling** for anything spawned repeatedly; **Addressables** when content size or remote updates
    matter; avoid `Resources/`.
@@ -47,6 +47,6 @@ performance notes, editor steps.
 
 ## Verification
 
-Compile and run EditMode tests with the Unity CLI when installed (`unity-cli` skill), or batch mode
+Compile, and run the tests the project has (per the profile's `testing` mode), with the Unity CLI when installed (`unity-cli` skill), or batch mode
 (`Unity -batchmode -projectPath <path> -runTests -testPlatform EditMode -testResults <file>`). If
 nothing is reachable, say the change is **not verified** and list what to check in the Editor.

@@ -40,7 +40,9 @@ Each question must be understandable on its own. Typical rounds:
 1. **You and the project** — how the studio should address you; conversation language; studio document
    language; project state (new game / existing game / template development).
 2. **How we work** — rigor (`minimal` light, recommended for small teams and early prototypes /
-   `standard` / `full`); art style (2d / 3d / both); target platforms; genre (free text via "Other").
+   `standard` / `full`); testing (`manual` — no test code, you check each task by hand, recommended /
+   `critical` — tests only for risky logic such as saves and economy / `full` — tests for all logic);
+   art style (2d / 3d / both); target platforms; genre (free text via "Other").
 3. **Modules and generation** — optional modules (multi-select: UA creative producer, network
    programmer, AI programmer, Narrative & Localization); generation providers (multi-select: Ludo AI,
    Meshy, ElevenLabs, Unity AI, local placeholders only — mark the detected ones); paid approval
@@ -59,7 +61,7 @@ the list of files to write. Ask for a yes. Nothing is written before it.
 
 - `Studio/head-of-studio.md` — keep the file's comments and the "Notes for the studio" section; fill the
   front matter. Keys: `studio_name`, `head_of_studio`, `language`, `document_language`,
-  `stack_profile`, `rigor`, `art_style`, `platforms`, `genre`, `project` (`state`, `unity_project`,
+  `stack_profile`, `rigor`, `testing`, `art_style`, `platforms`, `genre`, `project` (`state`, `unity_project`,
   `unity_version`), `modules`, `generation`, `approvals`.
 - `Studio/Production/active.md` — phase (`Concept` for a new game; for an existing game ask which phase
   it is in, or `Development`), current focus, the setup as the first "Last decisions" entry, next step.

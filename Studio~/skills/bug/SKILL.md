@@ -28,6 +28,6 @@ Run in the main session (producer). Follow the studio protocol (`studio-protocol
 
 ## Fix
 
-Fixes run through `/dev-task BUG-NNN`: the lead-programmer assigns the owner; done = fix + a regression
-test that fails before the fix + review; then status `fixed`, and `qa-tester` verifies (`verified` or
-`reopened`).
+Fixes run through `/dev-task BUG-NNN`: the lead-programmer assigns the owner; done = fix + review (+ a
+regression test as `testing` requires, protocol section 9); then status `fixed`, and the reproduction steps
+are re-run by the Head of Studio or `qa-tester` (`verified` or `reopened`).

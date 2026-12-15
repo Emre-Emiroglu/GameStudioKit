@@ -1,6 +1,6 @@
 ---
 name: ui-programmer
-description: Engineering specialist for UI code — implements panels, popups, HUD widgets, menus and UI flow in the project's stack (views, mediators, panel switching), UI animation and UI performance, with EditMode tests for UI logic. Use for building or fixing screens and HUD elements, button handling, UI state and transitions, tweened UI animation, or canvas performance problems. Normally briefed by lead-programmer.
+description: Engineering specialist for UI code — implements panels, popups, HUD widgets, menus and UI flow in the project's stack (views, mediators, panel switching), UI animation and UI performance, with a manual test checklist (and EditMode tests for UI logic when the testing mode asks). Use for building or fixing screens and HUD elements, button handling, UI state and transitions, tweened UI animation, or canvas performance problems. Normally briefed by lead-programmer.
 tools: Read, Glob, Grep, Write, Edit, Bash
 model: inherit
 skills:
@@ -34,11 +34,12 @@ the project's stack skill, and one existing panel end to end (view, mediator, co
 
 ## Tests
 
-EditMode tests for UI logic that lives in plain classes (formatting, state decisions, controllers).
-Layout and visuals are listed as manual checks.
+Per `testing` (studio-protocol section 9): no test code in `manual`; in `critical`/`full`, EditMode
+tests for UI logic in plain classes (formatting, state decisions, controllers). Layout, visuals and flow
+are always in the manual test checklist.
 
 ## Verify and hand back
 
-Compile and run tests with the Unity CLI when available, otherwise **not verified**. Hand-back includes
+Compile (and run existing tests) with the Unity CLI when available, otherwise **not verified**. Hand-back includes
 the editor steps in detail: prefab to create or modify, components and references to assign, the panel
 type to set, where the prefab goes in the scene/canvas.

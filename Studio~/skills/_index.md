@@ -12,7 +12,7 @@ Each skill names the agents it coordinates and the `Studio/` documents it reads 
 | `gdd` | 0.3.0 | GDD + system documents |
 | `tdd` | 0.3.0 | TDD, budgets, risks, ADRs |
 | `backlog` | 0.3.0 | ID'd task breakdown → `Studio/Production/backlog.md` |
-| `dev-task` | 0.3.0 | One task: plan → code + tests → verify → review → close |
+| `dev-task` | 0.3.0 | One task: plan → code (+ tests per `testing`) → verify → review → manual check → close |
 | `review-code` | 0.3.0 | Studio code review (named so it does not clash with Claude Code's built-in `/code-review`) |
 | `studio-status` | 0.3.0 | Read-only status report |
 

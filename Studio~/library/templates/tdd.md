@@ -25,7 +25,7 @@ One subsection per GDD system (same IDs).
 - **Signals / events:** name, payload, declared in, fired by, consumed by
 - **Pooled / spawned objects:** …
 - **Packages used:** …
-- **Tests:** what EditMode tests cover; what needs PlayMode or playtest
+- **Tests:** per the profile's `testing` — which logic gets EditMode tests (none in `manual`), what is checked manually
 - **Editor steps:** assets, prefabs, scene objects, inspector references, dictionaries to fill
 
 ## 4. Data and persistence
@@ -43,8 +43,9 @@ zero allocations per frame, update frequency).
 Ads, analytics, IAP, backend, remote config: SDKs, adapters (behind interfaces), initialisation order.
 
 ## 8. Testing strategy
-EditMode for logic (models, controllers, formulas), PlayMode for flows when needed, manual playtest
-checklist. How to run them (Unity CLI or batch mode).
+The profile's `testing` mode (`manual` / `critical` / `full`) and what it means here: which areas count as
+critical, the manual test checklist style, PlayMode/CI only in `full`. How to run tests when they exist
+(Unity CLI or batch mode).
 
 ## 9. Risks and spikes
 | Risk | Impact | Mitigation / spike | Owner |

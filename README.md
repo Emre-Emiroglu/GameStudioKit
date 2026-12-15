@@ -13,6 +13,9 @@ generation, soft launch and live ops — the way a real studio does, with your a
   specialists; optional modules (UA creatives, network, AI, narrative & localization).
 * **You are the Head of Studio**: gates, unresolved conflicts, paid asset generation, commits and pushes are
   always yours. Your profile (`Studio/head-of-studio.md`) sets language, stack, rigor, art style and budgets.
+* **Testing is your choice**: `testing: manual` (default — no test code, every task ends with a manual test
+  checklist and is done when you confirm it), `critical` (tests only for risky logic such as saves and
+  economy) or `full` (tests for all logic, PlayMode and CI by QA).
 * **Industry pipeline**: Concept → GDD → TDD → backlog → development loop → playtest → soft launch → launch → live ops.
 * **Stack profiles**: default profile for the [CoreGameTemplate](https://github.com/Emre-Emiroglu/CoreGameTemplate)
   stack (VContainer, SignalBus, ModelViewMediatorController, PersistentData, Pool, UniTask, PrimeTween) and a
@@ -32,7 +35,7 @@ Install via UPM with git URL
 
 `https://github.com/Emre-Emiroglu/GameStudioKit.git`
 
-To install a specific version, append its tag, e.g. `https://github.com/Emre-Emiroglu/GameStudioKit.git#GameStudioKit-0.5.0`.
+To install a specific version, append its tag, e.g. `https://github.com/Emre-Emiroglu/GameStudioKit.git#GameStudioKit-0.5.1`.
 
 Requirements: Unity 6000.2 or newer, [Claude Code](https://code.claude.com/docs) for the agents.
 
@@ -56,7 +59,7 @@ Run these in the producer session; each one asks you before it writes:
 | Design | `/gdd` | `Studio/Design/gdd.md`, `systems/`, `levels/`, `economy.md`, `ux.md` |
 | Technical design | `/tdd` | `Studio/Technical/tdd.md`, `budgets.md`, `risks.md`, `adr/` |
 | Plan | `/backlog` | `Studio/Production/backlog.md` with ID'd tasks (e.g. `CORE-03`) |
-| Build | `/dev-task <ID>` | Code + EditMode tests, verified with the Unity CLI when available, reviewed by the lead programmer; ends with editor steps and a suggested commit message |
+| Build | `/dev-task <ID>` | Code reviewed by the lead programmer and compiled with the Unity CLI when available; tests as your testing mode says; ends with a manual test checklist, editor steps and a suggested commit message |
 | Review | `/review-code` | Studio code review of a task, branch or the working tree |
 | Status | `/studio-status` | Phase, gates, backlog progress, open decisions |
 | Gate | `/gate-check <gate>` | Reviewer verdicts and your decision in `Studio/Production/gates/` |

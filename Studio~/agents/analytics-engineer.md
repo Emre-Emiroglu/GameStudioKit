@@ -30,7 +30,8 @@ Follow the studio protocol (preloaded skill `studio-protocol`). Write only what 
   `publishing.sdks`; a no-op adapter when none is chosen.
 - **Consent first**: no tracking before consent where the law requires it (GDPR/CMP, ATT on iOS); the
   adapter queues or drops events accordingly.
-- EditMode tests for event building and the service (with a fake adapter).
+- EditMode tests for event building and the service (with a fake adapter) when `testing` is `critical` or
+  `full`; otherwise a manual check with the debug adapter's log.
 
 ## Reading data
 

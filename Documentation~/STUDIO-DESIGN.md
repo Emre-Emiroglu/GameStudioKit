@@ -216,7 +216,23 @@ Documentation~/         this decision log
 | Modules | All four ship in 0.5.0, off by default; module workflows (`/ua-creatives`, `/localize`) refuse politely when the module is off. UA media lives outside `Assets/` (e.g. `Marketing/Creatives/<UA-ID>/`) |
 | Gates | prototype: qa-lead + directors, needs a QA pass and a playtest report; soft-launch: publishing-lead + directors; launch: publishing-lead + qa-lead + directors |
 
-## 13. Open questions
+## 13. Optional testing (0.5.1)
+
+Automated tests are not common in game development and writing them costs tokens and time, so the Head
+of Studio chooses per project. This supersedes the "Done" rows of §10 and §12.
+
+| Topic | Decision |
+|---|---|
+| Profile key | `testing: manual \| critical \| full`, default `manual`; asked by `/studio-start` |
+| `manual` | No test code or test assemblies unless the Head of Studio asks. Every task ends with a manual test checklist (3–8 steps from a stated start state, each with the expected result). Code + lead review (+ compile when the Unity CLI exists) → `review`; **`done` after the Head of Studio runs the checklist and confirms** |
+| `critical` | As `manual`, plus EditMode tests only for risky pure logic: save/load and data migration, currency/economy formulas, progression/unlock rules, or tasks marked `Tests: yes` |
+| `full` | The 0.3.0 behaviour: EditMode tests for all logic, done = code + passing tests + review; QA adds PlayMode/integration tests and CI |
+| Per-task override | Backlog field `Tests: per profile \| yes \| no`, set in `/dev-task`'s plan with the Head of Studio's approval |
+| Bugs | Fixed when the reproduction steps no longer reproduce; regression tests only as the mode requires |
+| QA | `/qa-pass` uses manual checklists in `manual`; `test-automation-engineer` is briefed only in `critical`/`full` or on request |
+| Source of truth | `studio-protocol` section 9; all agents and workflows refer to it |
+
+## 14. Open questions
 
 - Phase 0.6.0: which hooks (session start, document guards, asset/staging checks, protected files), how
   they are registered in `.claude/settings.json` without touching user settings, and making `producer`

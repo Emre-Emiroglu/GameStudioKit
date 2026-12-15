@@ -25,4 +25,4 @@ Follow the studio protocol (preloaded skill `studio-protocol`). Write only the f
 - Performance: stagger AI updates across frames, lower update rates for far or off-screen agents, no
   allocations in decision loops, Jobs/Burst when hundreds of agents are needed.
 - Deterministic where tests need it (seeded randomness); EditMode tests for decision logic (given state
-  → chosen action); debug gizmos/visualisation behind editor-only code.
+  → chosen action) when `testing` asks for tests; debug gizmos/visualisation behind editor-only code.

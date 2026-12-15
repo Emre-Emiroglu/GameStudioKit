@@ -7,7 +7,7 @@
 - [ ] CHANGELOG updated; commit/tag noted: …
 - [ ] Release configuration: development build off, logs stripped/limited, IL2CPP, ARM64, AAB (Android)
 - [ ] Signing configured (keystore/profiles held by the Head of Studio — not in the repository)
-- [ ] Automated tests green; QA sign-off: `Studio/QA/passes/…`
+- [ ] Automated tests green (if the testing mode has them); QA sign-off: `Studio/QA/passes/…`
 
 ## Compliance (check current store policies)
 - [ ] Target API level (Google Play) · minimum OS versions

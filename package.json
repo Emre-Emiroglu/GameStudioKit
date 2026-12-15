@@ -1,6 +1,6 @@
 {
   "name": "com.emreemiroglu.gamestudiokit",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "displayName": "GameStudioKit",
   "description": "GameStudioKit installs an agent-based AI game studio into a Unity project: departments of Claude Code agents led by you as Head of Studio, workflow skills (GDD, TDD, backlog, development, asset generation, release), rules, document templates and asset-generation providers. Ships with an AI agent skill.",
   "author": {

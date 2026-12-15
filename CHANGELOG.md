@@ -1,3 +1,19 @@
+## [0.5.1] - 2026-12-15
+
+### Added
+- Optional automated testing: `testing` in the Head of Studio profile — `manual` (default: no test code; every task ends with a manual test checklist and is done when the Head of Studio confirms it), `critical` (EditMode tests only for risky pure logic such as save/load, economy formulas and progression rules, or tasks marked `Tests: yes`), `full` (EditMode tests for all logic; PlayMode/integration tests and CI by QA)
+- `studio-protocol` section 9 (Testing) as the single source for every agent and workflow; backlog tasks get `Tests:` and `Manual test:` fields; `/studio-start` asks for the testing mode
+
+### Changed
+- `/dev-task`: in `manual`/`critical` an approved task waits in `review` until the Head of Studio runs its manual test; tests only as the mode or the task asks; compile is always checked when the Unity CLI is available
+- Engineering and QA agents, `/backlog`, `/bug`, `/qa-pass`, TDD, test plan, gate and release templates follow the testing mode; `test-automation-engineer` works only in `critical`/`full` or on request
+
+### Fixed
+- N/A
+
+### Removed
+- N/A
+
 ## [0.5.0] - 2026-12-15
 
 ### Added

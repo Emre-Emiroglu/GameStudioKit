@@ -20,7 +20,8 @@ Run in the main session (producer). Follow the studio protocol (`studio-protocol
 
 Delegate to `qa-lead` (Write: `Studio/QA/passes/<milestone>-<yyyy-mm-dd>.md`, `Studio/QA/bugs.md`, and
 test files only if a test task was approved). The lead runs, in parallel where possible:
-- `test-automation-engineer`: all automated suites with the Unity CLI (or reports why not).
+- `test-automation-engineer` (only in `critical`/`full`, protocol section 9): the automated suites that
+  exist, with the Unity CLI (or reports why not).
 - `qa-tester`: acceptance and regression checks that can be done here; device checklists for the rest.
 
 ## 3. Device checks
