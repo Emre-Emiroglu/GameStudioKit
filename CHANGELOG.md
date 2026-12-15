@@ -1,3 +1,20 @@
+## [1.0.0] - 2026-12-15
+
+### Added
+- **Studio Dashboard** (*Tools → GameStudioKit → Studio Dashboard*): phase, focus and next step from `active.md`; what waits for the Head of Studio (decisions, tasks in `review` with a copyable "manual test passed" message, blocked tasks, open critical/P0 bugs, staged assets without provenance); milestone progress and tasks; ready tasks; bug and asset counts; key documents and gate records. Read-only — buttons open a document at the task's line or copy a command for Claude Code
+- **TaskManagement sync** (optional assembly `GameStudioKit.Editor.TaskManagement`, compiled only when `com.emreemiroglu.taskmanagement` is installed): *Sync Backlog to TaskManagement* mirrors `backlog.md` into the project *Studio Backlog*, one-way (status, priority, category, assignee and description rules in the README)
+- Studio document readers (`GameStudioKit.Editor.Documents`: backlog, bugs, asset lists, profile front matter, `active.md`, staging) shared by the dashboard and the sync, with EditMode tests
+- CoreGameTemplate ships with GameStudioKit installed
+
+### Changed
+- `GameStudioKit.Editor` defines `GAMESTUDIOKIT_TASKMANAGEMENT` when TaskManagement is installed (version define)
+
+### Fixed
+- N/A
+
+### Removed
+- N/A
+
 ## [0.6.0] - 2026-12-15
 
 ### Added

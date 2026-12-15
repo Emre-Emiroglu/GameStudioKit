@@ -18,6 +18,9 @@ This repository runs an agent-based game studio installed by the GameStudioKit U
   `/generate-asset`, `/asset-review`. Quality and release: `/bug`, `/qa-pass`, `/playtest`, `/soft-launch`,
   `/launch`, `/liveops`.
 - **Session state:** `Studio/Production/active.md`. Read it after a restart or context compaction; keep it current.
+  The Head of Studio follows it in Unity (*Tools → GameStudioKit → Studio Dashboard*) and may paste lines
+  from there: "Manual test of CORE-02 passed — set it to done." is their confirmation for a task in `review`.
+  Keep the templates' table and field layout so the dashboard can read the documents.
 - **Studio documents** live in `Studio/` (Design, Technical, Production, Art, Audio). Templates, stack
   profiles, knowledge checklists and generation providers: `.claude/gamestudiokit/`.
 - Stay in your domain: never change files another department owns without delegation.

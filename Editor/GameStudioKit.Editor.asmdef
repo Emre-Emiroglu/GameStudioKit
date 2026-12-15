@@ -11,6 +11,12 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.emreemiroglu.taskmanagement",
+            "expression": "1.0.0",
+            "define": "GAMESTUDIOKIT_TASKMANAGEMENT"
+        }
+    ],
     "noEngineReferences": false
 }

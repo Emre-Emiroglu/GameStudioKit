@@ -243,7 +243,18 @@ of Studio chooses per project. This supersedes the "Done" rows of §10 and §12.
 | Default agent | Option, off by default. Sets `"agent": "producer"` only when no agent is set; recorded as `# default-agent: producer` in the install manifest, so unticking removes it only when GameStudioKit added it |
 | Not verified yet | Runs inside a real Claude Code session (formats checked against the hooks reference); Windows without Git Bash (hooks then run in PowerShell and fail silently) |
 
-## 15. Open questions
+## 15. Dashboard, TaskManagement and CoreGameTemplate (1.0.0)
 
-- Phase 1.0.0: CoreGameTemplate depending on GameStudioKit, a studio dashboard window and TaskManagement
-  integration.
+| Topic | Decision |
+|---|---|
+| Dashboard | IMGUI window, read-only plus shortcuts: it opens documents at a line and copies commands; every change is made by the studio in Claude Code, so the documents keep one writer and the approvals stay in the conversation. Refreshes on focus |
+| Waiting for you | Open decisions from `active.md`, tasks in `review` (copy "Manual test of ID passed — set it to done."), blocked tasks, open critical/P0 bugs, staged assets without provenance |
+| TaskManagement | One-way sync `backlog.md` → project *Studio Backlog* (backlog = single source of truth). Status todo→ToDo, in-progress/review/blocked→InProgress, done→Done, cut→removed; priority review/blocked→High, current milestone→Normal, others→Low; matched by asset name = task ID; assets with non-ID names are never touched |
+| Optional dependency | UPM `dependencies` cannot point at git URLs, and TaskManagement is optional: the sync lives in its own asmdef with a version define and define constraint, so it compiles only when the package is present. A `.unitypackage` copy of TaskManagement is not detected |
+| Readers | `GameStudioKit.Editor.Documents` parses the templates leniently (unknown text is skipped); Unity-free and tested like the installer |
+| CoreGameTemplate | Depends on GameStudioKit through the git URL and ships with the studio installed at its repository root (`.claude/`, `.agents/`, `Studio/` seed with the Unity project prefilled, hooks registered, producer not the default agent). Its own skills in `core-game-template/.claude/skills` are untouched |
+| Release | Branch `claude/happy-brown-kjwnoo`; the Head of Studio merges to `main`, tags `GameStudioKit-1.0.0` and publishes the release |
+
+## 16. Open questions
+
+- After 1.0.0: findings from real Claude Code sessions on CoreGameTemplate (see ROADMAP).

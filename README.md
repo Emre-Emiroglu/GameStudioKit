@@ -4,9 +4,9 @@ GameStudioKit is a Unity package that installs an agent-based AI game studio int
 audio, QA, publishing) take a game from concept through GDD, TDD and backlog to development, asset
 generation, soft launch and live ops — the way a real studio does, with your approval at every gate.
 
-> **Status: 0.6.0 — full roster with hooks.** All eight departments (31 core agents) and the four optional
-> modules (6 agents) are in place, from concept to live ops, with session and write-guard hooks. Next: 1.0
-> (see [ROADMAP.md](ROADMAP.md)).
+> **Status: 1.0.0.** All eight departments (31 core agents) and the four optional modules (6 agents), from
+> concept to live ops, with hooks, a Studio Dashboard and TaskManagement sync. Used by
+> [CoreGameTemplate](https://github.com/Emre-Emiroglu/CoreGameTemplate). Later work: [ROADMAP.md](ROADMAP.md).
 
 ## Features
 * **Studio hierarchy**: 8 departments, 31 core agents, each department with a lead and at least two
@@ -28,6 +28,13 @@ generation, soft launch and live ops — the way a real studio does, with your a
   waiting for your check, critical bugs, staged assets without provenance); writes to the package cache are
   blocked, and protected files, `.meta` GUID changes and studio documents outside an agent's department ask
   you first. Registered in `.claude/settings.json` next to your own settings.
+* **Studio Dashboard** (*Tools → GameStudioKit → Studio Dashboard*): phase and next step, what waits for
+  you (tasks to check, blocked tasks, urgent bugs, staged assets), milestone progress, ready tasks, bugs,
+  assets and documents — read from `Studio/`, with buttons that open a document at the right line or copy
+  the command to paste into Claude Code. It never writes studio documents.
+* **TaskManagement sync** (optional): with [TaskManagement](https://github.com/Emre-Emiroglu/TaskManagement)
+  installed, *Tools → GameStudioKit → Sync Backlog to TaskManagement* writes the backlog into the project
+  *Studio Backlog* (one-way; the backlog stays the source of truth).
 * **Safe installer**: tracks every installed file in a manifest; updates never overwrite files you modified,
   and `CLAUDE.md` / `AGENTS.md` only get a marked block.
 * **Other agent clients**: skills mirrored into `.agents/skills` and an `AGENTS.md` block (optional).
@@ -39,7 +46,7 @@ Install via UPM with git URL
 
 `https://github.com/Emre-Emiroglu/GameStudioKit.git`
 
-To install a specific version, append its tag, e.g. `https://github.com/Emre-Emiroglu/GameStudioKit.git#GameStudioKit-0.5.1`.
+To install a specific version, append its tag, e.g. `https://github.com/Emre-Emiroglu/GameStudioKit.git#GameStudioKit-1.0.0`.
 
 Requirements: Unity 6000.2 or newer, [Claude Code](https://code.claude.com/docs) for the agents.
 
@@ -52,6 +59,22 @@ Requirements: Unity 6000.2 or newer, [Claude Code](https://code.claude.com/docs)
 5. Optionally press **Sync Package Skills** to copy the agent skills shipped by your packages
    (`Skills~/` folders, e.g. every `com.emreemiroglu.*` package) into `.claude/skills`.
 6. Start the studio from the repository root with `claude --agent producer` and run `/studio-start`.
+7. Follow progress in *Tools → GameStudioKit → Studio Dashboard*.
+
+### Studio Dashboard and TaskManagement
+The dashboard reads `Studio/` whenever it gets focus. **Open** opens a document at the task's or bug's line
+in your code editor; **Copy** puts a command (`/dev-task CORE-03`, `/asset-review`, or *"Manual test of
+CORE-02 passed — set it to done."* for a task waiting in `review`) on the clipboard for the producer
+session. Changes are always made by the studio in Claude Code, never by the window.
+
+With the TaskManagement package installed (detected through the package, not a `.unitypackage` copy), the
+dashboard's *Sync to TaskManagement* button (or the menu item) mirrors the backlog into the project *Studio
+Backlog*: one task asset per backlog task (asset name = task ID, title `ID title`, category = milestone,
+assignee = owner agent, description = goal, refs, acceptance criteria and dependencies). Status: todo →
+ToDo; in-progress, review, blocked → InProgress; done → Done; cut tasks are removed. Priority: review and
+blocked → High, the current milestone → Normal, others → Low. Edits made to synced tasks in the
+TaskManagement window are replaced by the next sync; tasks you add there yourself (names that are not task
+IDs) are left alone.
 
 ### Studio workflow
 Run these in the producer session; each one asks you before it writes:
