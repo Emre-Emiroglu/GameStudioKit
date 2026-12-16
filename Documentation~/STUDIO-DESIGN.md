@@ -255,7 +255,7 @@ of Studio chooses per project. This supersedes the "Done" rows of §10 and §12.
 | CoreGameTemplate | Depends on GameStudioKit through the git URL and ships with the studio installed at its repository root (`.claude/`, `.agents/`, `Studio/` seed with the Unity project prefilled, hooks registered, producer not the default agent). Its own skills in `core-game-template/.claude/skills` are untouched |
 | Release | Branch `claude/happy-brown-kjwnoo`; the Head of Studio merges to `main`, tags `GameStudioKit-1.0.0` and publishes the release |
 
-## 16. `.unitypackage` distribution (1.0.1)
+## 16. `.unitypackage` distribution (1.0.0)
 
 | Topic | Decision |
 |---|---|

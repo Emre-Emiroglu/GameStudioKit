@@ -4,7 +4,7 @@ GameStudioKit is a Unity package that installs an agent-based AI game studio int
 audio, QA, publishing) take a game from concept through GDD, TDD and backlog to development, asset
 generation, soft launch and live ops — the way a real studio does, with your approval at every gate.
 
-> **Status: 1.0.1.** All eight departments (31 core agents) and the four optional modules (6 agents), from
+> **Status: 1.0.0.** All eight departments (31 core agents) and the four optional modules (6 agents), from
 > concept to live ops, with hooks, a Studio Dashboard and TaskManagement sync. Used by
 > [CoreGameTemplate](https://github.com/Emre-Emiroglu/CoreGameTemplate). Later work: [ROADMAP.md](ROADMAP.md).
 
@@ -46,7 +46,7 @@ Install via UPM with git URL
 
 `https://github.com/Emre-Emiroglu/GameStudioKit.git`
 
-To install a specific version, append its tag, e.g. `https://github.com/Emre-Emiroglu/GameStudioKit.git#GameStudioKit-1.0.1`.
+To install a specific version, append its tag, e.g. `https://github.com/Emre-Emiroglu/GameStudioKit.git#GameStudioKit-1.0.0`.
 
 Or download `GameStudioKit-<version>.unitypackage` from the [Releases](https://github.com/Emre-Emiroglu/GameStudioKit/releases)
 page and import it via *Assets → Import Package → Custom Package…*. It installs into `Assets/GameStudioKit/`; the
