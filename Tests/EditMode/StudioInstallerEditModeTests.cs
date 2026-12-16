@@ -207,6 +207,44 @@ namespace GameStudioKit.Tests.EditMode
             Assert.AreEqual("user version", ReadTarget(".claude/skills/mine/SKILL.md"));
         }
 
+        [Test]
+        public void Source_Root_Prefers_Studio_Tilde_And_Falls_Back_To_StudioSource()
+        {
+            string package = Path.Combine(_root, "Package");
+            Directory.CreateDirectory(package);
+            Assert.IsNull(StudioLayout.FindSourceRoot(package));
+
+            Directory.CreateDirectory(Path.Combine(package, StudioLayout.AssetsSourceFolderName));
+            Assert.AreEqual(Path.Combine(package, StudioLayout.AssetsSourceFolderName), StudioLayout.FindSourceRoot(package));
+
+            Directory.CreateDirectory(Path.Combine(package, StudioLayout.SourceFolderName));
+            Assert.AreEqual(Path.Combine(package, StudioLayout.SourceFolderName), StudioLayout.FindSourceRoot(package));
+        }
+
+        [Test]
+        public void Package_Version_Is_Read_From_Package_Json()
+        {
+            string package = Path.Combine(_root, "Package");
+            Directory.CreateDirectory(package);
+            Assert.IsNull(StudioLayout.ReadPackageVersion(package));
+
+            File.WriteAllText(Path.Combine(package, "package.json"), "{\n  \"name\": \"x\",\n  \"version\" : \"1.2.3\"\n}");
+            Assert.AreEqual("1.2.3", StudioLayout.ReadPackageVersion(package));
+        }
+
+        [Test]
+        public void Meta_Files_Of_An_Assets_Copy_Are_Not_Installed()
+        {
+            WriteSource("agents/producer.md.meta", "fileFormatVersion: 2");
+            WriteSource("agents.meta", "fileFormatVersion: 2");
+
+            Install(false);
+
+            Assert.IsTrue(File.Exists(Target(".claude/agents/producer.md")));
+            Assert.IsFalse(File.Exists(Target(".claude/agents/producer.md.meta")));
+            Assert.IsFalse(InstallManifest.Load(_repository).Entries.Keys.Any(path => path.EndsWith(".meta")));
+        }
+
         private InstallPlan Install(bool mirror)
         {
             StudioInstaller installer = CreateInstaller(mirror, false);

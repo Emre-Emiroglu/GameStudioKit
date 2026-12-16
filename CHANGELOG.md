@@ -1,3 +1,19 @@
+## [1.0.1] - 2026-12-16
+
+### Added
+- `.unitypackage` install: the release ships `GameStudioKit-<version>.unitypackage`, which installs into `Assets/GameStudioKit/` with the studio source in `StudioSource/` (Unity does not import folders ending with `~`) and the shell installer in `Installer/`
+- `Installer~/build_unitypackage.py` builds that package (stable generated GUIDs, so later versions update the same assets)
+
+### Changed
+- Studio Setup finds the package through the Package Manager or, for an `Assets/` copy, through its assembly definition; the version comes from `package.json`
+- The shell installer also reads `StudioSource/`
+
+### Fixed
+- N/A
+
+### Removed
+- N/A
+
 ## [1.0.0] - 2026-12-15
 
 ### Added

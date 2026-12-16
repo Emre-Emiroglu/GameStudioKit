@@ -24,6 +24,8 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 package_root="$(dirname "$script_dir")"
 source_root="$package_root/Studio~"
+# The .unitypackage build installs under Assets/ with the folder renamed (Unity skips folders ending with '~').
+[ -d "$source_root" ] || source_root="$package_root/StudioSource"
 version="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$package_root/package.json" | head -n 1)"
 
 begin_prefix='<!-- GameStudioKit:begin'
