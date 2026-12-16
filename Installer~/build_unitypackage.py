@@ -87,7 +87,9 @@ def collect():
 
     def add_file(source, target, keep_meta):
         meta_path = source + ".meta"
-        if keep_meta and os.path.isfile(meta_path):
+        if keep_meta and not os.path.isfile(meta_path):
+            raise SystemExit("missing .meta for {} (a Package Manager install would ignore it)".format(source))
+        if keep_meta:
             with open(meta_path, encoding="utf-8") as handle:
                 meta = handle.read()
         else:
