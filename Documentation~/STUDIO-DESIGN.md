@@ -129,11 +129,132 @@ Head of Studio approves. Rigor (`minimal` / `standard` / `full`) sets how strict
 A project-level file the studio reads first: conversation language, stack profile, rigor, approval
 policy, generation budget limits, target platforms, art style (2D/3D). The first-run setup fills it.
 
-## 7. Open questions
+## 7. Package decisions
 
-- Supported agent clients: Claude Code only, or also `.agents/` + `AGENTS.md` mirror?
-- Package scope: AI content + installer only, or also Unity editor tools (studio dashboard,
-  TaskManagement integration)?
-- Stack profiles: default = CoreGameTemplate stack; which others?
-- Language of agent files and location of GDD/TDD/TODO documents.
-- Package layout and installer behaviour (Unity project in a sub-folder of the repo).
+| Topic | Decision |
+|---|---|
+| Agent clients | Claude Code (agents, skills, hooks, rules) + an `.agents/skills` mirror and an `AGENTS.md` so other clients can use the skills |
+| First release scope | AI content + an Editor installer/updater menu. Studio dashboard window and TaskManagement integration move to phase 2 |
+| Stack | Profiles. Default: CoreGameTemplate stack (VContainer, SignalBus, ModelViewMediatorController, PersistentData, Pool, UniTask, PrimeTween). Also a plain "Generic Unity" profile |
+| Language | Agent, skill and rule files in English; agents talk to the Head of Studio in the profile language |
+| Studio documents | `Studio/` at the repository root: `Design/` (GDD), `Technical/` (TDD), `Production/` (backlog, sprints, `active.md`), `Art/` and `Audio/` (specs, provenance), `head-of-studio` profile |
+
+## 8. Package layout and installer (0.1.0)
+
+```
+Editor/                 GameStudioKit.Editor (Editor-only): Installation/ (Unity-free installer core), Windows/
+Studio~/                agents, skills, rules, hooks, library (templates, knowledge, profiles/stacks, providers),
+                        seed (Studio/ skeleton), blocks (CLAUDE.md, AGENTS.md)
+Installer~/             install-studio.sh: same installer for shells, same manifest
+Skills~/                unity-game-studio-kit: the package's own agent skill
+Tests/EditMode/         installer tests
+Documentation~/         this decision log
+```
+
+- The studio is installed into the **repository root** (nearest folder with `.git` above the Unity
+  project), because Claude Code reads `.claude/` and `CLAUDE.md` where it starts.
+- **Managed** files are tracked in `.claude/gamestudiokit/install-manifest.txt` (`sha256sum` format, shared
+  by the C# and shell installers). Files the user modified or deleted are kept; files no longer shipped are
+  removed only while unmodified; a same-named file the user owns is never replaced.
+- **Seed** files (`Studio/`) are written once. **Blocks** replace only the marked part of `CLAUDE.md` /
+  `AGENTS.md`.
+- **Package skill sync** copies every package's `Skills~/<skill>` into `.claude/skills` (and
+  `.agents/skills`), never replacing a user-made skill folder.
+- Hook registration in `.claude/settings.json` is merged from `Studio~/settings/hooks.json` (0.6.0, section 14).
+
+## 9. Leadership and agent conventions (0.2.0)
+
+| Topic | Decision |
+|---|---|
+| Entry point | The main session runs **as** `producer` (`claude --agent producer`): subagents cannot ask the user questions, so the agent that talks to the Head of Studio must be the main thread. A plain session still works: it delegates to `producer` and relays questions. Making it the default (`"agent": "producer"` in `.claude/settings.json`) is an install option since 0.6.0, off by default |
+| Memory | Studio documents only (`Studio/`, `active.md`); agent `memory:` stays off so no hidden state contradicts the documents |
+| Model | Every agent uses `model: inherit`; the Head of Studio picks cost and quality with the session model |
+| `/studio-start` | Detect first (`detect-project.sh` prints observations, never verdicts), then at most three rounds of multiple-choice questions, a confirmation table, and only then the writes |
+| Shared protocol | `studio-protocol` skill (not user-invocable) preloaded into every agent via `skills:` — one source for authority, approvals, briefs, hand-back report, rigor, ownership, session state |
+| Approvals | Decisions are collected by the main session **before** delegating; a subagent writes only the paths its brief names; gates, commits and pushes always need the Head of Studio |
+| Hand-back | Every agent ends with Summary / Files written / Decisions for the Head of Studio / Risks and open issues / Next step |
+| Directors | Do not spawn other agents and do not write code; directors review with PASS / CONCERNS / FAIL. The producer routes to department **leads** only |
+| Rigor | `minimal`: owner-reviewer, short documents; `standard`: both directors, all required sections; `full`: directors + leads, every section |
+
+## 10. Design and engineering conventions (0.3.0)
+
+| Topic | Decision |
+|---|---|
+| GDD | `Studio/Design/gdd.md` plus one document per system in `Studio/Design/systems/<system>.md` (IDs `SYS-NN`). At `minimal` rigor only complex systems get their own document; simple ones stay inline. Levels, economy and UX have their own documents owned by their specialists |
+| Outline first | `/gdd`, `/tdd`, `/backlog` and `/dev-task` first ask the owning lead for an outline/plan **without writing**, put the decisions to the Head of Studio, then delegate the write with the approved file list |
+| Backlog | One `Studio/Production/backlog.md` (producer) with ID'd tasks per area prefix (`CORE-03`): owner, size S/M, dependencies, GDD/TDD refs, goal, acceptance criteria, status, log. IDs are never reused or renumbered. One task = one `/dev-task` session |
+| Done | Code + EditMode tests + lead-programmer review. Programmers write the tests until the QA department exists. Compile and tests run with the Unity CLI when available, otherwise the task says **not verified**. Every task ends with editor steps and a suggested commit message; commits only on the Head of Studio's instruction |
+| Leads delegate | `game-designer` and `lead-programmer` have the `Agent` tool and brief their specialists (subagents may nest); specialists do not spawn agents. Without permission to delegate, the lead does the work in the specialists' formats |
+| Code review skill | Named `/review-code`, because Claude Code ships a built-in `/code-review` |
+| Stack profiles | `core-game-template` summarises the CoreGameTemplate rules and defers to the project's own `core-game-template` skill when present; `generic-unity` discovers the project's conventions first and records them in the TDD |
+| Knowledge | Checklists distilled in English from the Head of Studio's own notes and optimisation slides (concepts, no quotations); books in the source material are used for concepts only |
+| Rules | `.claude/rules/gamestudiokit/*.md` with `paths:` front matter; they load only when a matching file is read or edited (and also in subagents). Globs start with `**/` because the Unity project may be a subfolder |
+
+## 11. Art, technical art and audio conventions (0.4.0)
+
+| Topic | Decision |
+|---|---|
+| Staging | Generated files go to `<unity_project>/Assets/_Studio/Staging/<ASSET-ID>/`; the technical-art-lead validates them; the Head of Studio approves in `/asset-review`; approved files are moved with their `.meta` to the final folder. Nothing references staging |
+| Planning documents | `Studio/Art/art-bible.md` (technical section by technical-art-lead), `Studio/Audio/audio-bible.md`, and ID'd asset lists (`ART-NNN`, `SFX-NNN`, `MUS-NNN`, `VO-NNN`) holding spec, final path, provider, prompt, acceptance, status, provenance and review |
+| Providers | Use what each provider recommends (Dec 2026 research): **Ludo** — its CLI (files on disk, Unity `.meta`/`.anim` for spritesheets, `--dry-run` costs, `--max-credits` guard), MCP as fallback; **Meshy** — hosted MCP `https://mcp.meshy.ai/mcp` (the local npm MCP stops on 2027-03-15) and the Meshy CLI for downloads; **ElevenLabs** — hosted MCP `https://api.elevenlabs.io/v1/mcp` (the local server was archived in Aug 2026), REST with `ELEVENLABS_API_KEY` as fallback; **Unity AI Generators** — a hand-off (agent prepares, Head of Studio generates in the Editor), automated only if the Unity CLI exposes a command |
+| Keys | Never in the repository: `.mcp.json` gets server URLs only (added by `/studio-start` with approval); OAuth through `/mcp`; keys in environment variables |
+| Paid generation | Batches with an estimated cost and one approval (`paid_approval: batch`, alternatives `every-call`, `within-budget`); per-provider `budget_per_session`; exceeding it stops and asks |
+| Local fallback | `placeholder.py` (Python standard library): readable placeholders in the bible's palette so a prototype stays playable; status `placeholder`; a later approved asset replaces the file in place so references survive |
+| Tools | Generating specialists inherit all tools (MCP tools included) but not `Agent`; leads inherit all tools and brief their specialists |
+| Originality | Prompts never name living artists, franchises, brands, trademarks or real games; provenance records the licence note per provider plan |
+
+## 12. QA, publishing and module conventions (0.5.0)
+
+| Topic | Decision |
+|---|---|
+| Quality levels | Task: done = code + EditMode tests + lead-programmer review (unchanged); programmers keep writing EditMode tests. Milestone: `/qa-pass` by qa-lead — automated suites, acceptance and regression checks, device checklists run by the Head of Studio, verdict SIGN-OFF / WITH KNOWN ISSUES / NO SIGN-OFF. test-automation-engineer owns PlayMode/integration tests and CI |
+| Bugs | `Studio/QA/bugs.md` with `BUG-NNN` IDs (severity critical/major/minor/trivial, priority P0–P2); fixed through `/dev-task BUG-NNN` with a regression test that fails before the fix; verified by qa-tester |
+| Device truth | Agents never claim device, feel, visual or audio checks they could not observe; those are checklists the Head of Studio runs |
+| SDKs | SDK-independent: interfaces (analytics, ads, IAP, remote config, crash) with adapters for the SDKs chosen in the profile's `publishing.sdks`; consent before tracking |
+| KPI targets | Set by the Head of Studio or the publisher; agents propose with reasoning and never present benchmarks as facts; data comes from the Head of Studio (agents do not log into dashboards) |
+| Store and money | Accounts, submissions, signing secrets, campaigns and rollout steps are the Head of Studio's; agents prepare checklists, listings and plans |
+| Modules | All four ship in 0.5.0, off by default; module workflows (`/ua-creatives`, `/localize`) refuse politely when the module is off. UA media lives outside `Assets/` (e.g. `Marketing/Creatives/<UA-ID>/`) |
+| Gates | prototype: qa-lead + directors, needs a QA pass and a playtest report; soft-launch: publishing-lead + directors; launch: publishing-lead + qa-lead + directors |
+
+## 13. Optional testing (0.5.1)
+
+Automated tests are not common in game development and writing them costs tokens and time, so the Head
+of Studio chooses per project. This supersedes the "Done" rows of §10 and §12.
+
+| Topic | Decision |
+|---|---|
+| Profile key | `testing: manual \| critical \| full`, default `manual`; asked by `/studio-start` |
+| `manual` | No test code or test assemblies unless the Head of Studio asks. Every task ends with a manual test checklist (3–8 steps from a stated start state, each with the expected result). Code + lead review (+ compile when the Unity CLI exists) → `review`; **`done` after the Head of Studio runs the checklist and confirms** |
+| `critical` | As `manual`, plus EditMode tests only for risky pure logic: save/load and data migration, currency/economy formulas, progression/unlock rules, or tasks marked `Tests: yes` |
+| `full` | The 0.3.0 behaviour: EditMode tests for all logic, done = code + passing tests + review; QA adds PlayMode/integration tests and CI |
+| Per-task override | Backlog field `Tests: per profile \| yes \| no`, set in `/dev-task`'s plan with the Head of Studio's approval |
+| Bugs | Fixed when the reproduction steps no longer reproduce; regression tests only as the mode requires |
+| QA | `/qa-pass` uses manual checklists in `manual`; `test-automation-engineer` is briefed only in `critical`/`full` or on request |
+| Source of truth | `studio-protocol` section 9; all agents and workflows refer to it |
+
+## 14. Hooks and settings (0.6.0)
+
+| Topic | Decision |
+|---|---|
+| Hooks | Four, in one script `studio_hooks.py` with subcommands: **session start** (SessionStart, every source) adds the studio state to the context; **protected files** and **document ownership** (PreToolUse on Write/Edit/MultiEdit/NotebookEdit) answer `deny` for `Library/PackageCache/` and `ask` for `ProjectVersion.txt`, secret/signing files, installer-managed files, `.meta` guid changes and a subagent writing outside its department; **staging/assets** (PostToolUse) adds `additionalContext` when content outside staging references staged assets or a staged file has no provenance |
+| Language | Python 3, standard library only (the local placeholder generator already needs it). The command finds `python3` or `python` and ends with `\|\| true`; any error exits 0 with no output, so a missing Python or a broken hook never blocks a session |
+| Ownership scope | Checked only for subagent calls (`agent_id` present): the main session (the producer, talking to the Head of Studio) writes after approval anyway. Unknown agents (built-ins, other packages) are not checked. A violation asks, it does not deny |
+| Registration | `Studio~/settings/hooks.json` is merged into `.claude/settings.json` by both installers with the same rules and byte-identical output: handlers whose command contains `gamestudiokit/studio_hooks.py` are removed, emptied groups/events dropped, the shipped groups appended; key order and number text are kept; invalid JSON is reported and left untouched. No Newtonsoft dependency (`SimpleJson`) |
+| Default agent | Option, off by default. Sets `"agent": "producer"` only when no agent is set; recorded as `# default-agent: producer` in the install manifest, so unticking removes it only when GameStudioKit added it |
+| Not verified yet | Runs inside a real Claude Code session (formats checked against the hooks reference); Windows without Git Bash (hooks then run in PowerShell and fail silently) |
+
+## 15. Dashboard, TaskManagement and CoreGameTemplate (1.0.0)
+
+| Topic | Decision |
+|---|---|
+| Dashboard | IMGUI window, read-only plus shortcuts: it opens documents at a line and copies commands; every change is made by the studio in Claude Code, so the documents keep one writer and the approvals stay in the conversation. Refreshes on focus |
+| Waiting for you | Open decisions from `active.md`, tasks in `review` (copy "Manual test of ID passed — set it to done."), blocked tasks, open critical/P0 bugs, staged assets without provenance |
+| TaskManagement | One-way sync `backlog.md` → project *Studio Backlog* (backlog = single source of truth). Status todo→ToDo, in-progress/review/blocked→InProgress, done→Done, cut→removed; priority review/blocked→High, current milestone→Normal, others→Low; matched by asset name = task ID; assets with non-ID names are never touched |
+| Optional dependency | UPM `dependencies` cannot point at git URLs, and TaskManagement is optional: the sync lives in its own asmdef with a version define and define constraint, so it compiles only when the package is present. A `.unitypackage` copy of TaskManagement is not detected |
+| Readers | `GameStudioKit.Editor.Documents` parses the templates leniently (unknown text is skipped); Unity-free and tested like the installer |
+| CoreGameTemplate | Depends on GameStudioKit through the git URL and ships with the studio installed at its repository root (`.claude/`, `.agents/`, `Studio/` seed with the Unity project prefilled, hooks registered, producer not the default agent). Its own skills in `core-game-template/.claude/skills` are untouched |
+| Release | Branch `claude/happy-brown-kjwnoo`; the Head of Studio merges to `main`, tags `GameStudioKit-1.0.0` and publishes the release |
+
+## 16. Open questions
+
+- After 1.0.0: findings from real Claude Code sessions on CoreGameTemplate (see ROADMAP).

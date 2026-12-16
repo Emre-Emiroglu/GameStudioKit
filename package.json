@@ -1,0 +1,23 @@
+{
+  "name": "com.emreemiroglu.gamestudiokit",
+  "version": "1.0.0",
+  "displayName": "GameStudioKit",
+  "description": "GameStudioKit installs an agent-based AI game studio into a Unity project: departments of Claude Code agents led by you as Head of Studio, workflow skills (GDD, TDD, backlog, development, asset generation, release), rules, document templates and asset-generation providers. Ships with an AI agent skill.",
+  "author": {
+    "name": "Emre Emiroglu",
+    "email": "emirogluemre08@gmail.com",
+    "url": "https://github.com/Emre-Emiroglu"
+  },
+  "keywords": [
+    "game-studio",
+    "agents",
+    "unity",
+    "ai",
+    "claude",
+    "skill"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Emre-Emiroglu/GameStudioKit.git"
+  }
+}

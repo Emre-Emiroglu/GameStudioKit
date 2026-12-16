@@ -1,0 +1,22 @@
+{
+    "name": "GameStudioKit.Editor",
+    "rootNamespace": "GameStudioKit.Editor",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.emreemiroglu.taskmanagement",
+            "expression": "1.0.0",
+            "define": "GAMESTUDIOKIT_TASKMANAGEMENT"
+        }
+    ],
+    "noEngineReferences": false
+}

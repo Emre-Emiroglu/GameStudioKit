@@ -1,0 +1,27 @@
+{
+    "name": "GameStudioKit.Editor.TaskManagement",
+    "rootNamespace": "GameStudioKit.Editor.Integrations",
+    "references": [
+        "GameStudioKit.Editor",
+        "TaskManagement.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "GAMESTUDIOKIT_TASKMANAGEMENT"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.emreemiroglu.taskmanagement",
+            "expression": "1.0.0",
+            "define": "GAMESTUDIOKIT_TASKMANAGEMENT"
+        }
+    ],
+    "noEngineReferences": false
+}
