@@ -22,7 +22,7 @@ namespace GameStudioKit.Editor.Windows
         private const float MinHeight = 420;
         private const string IncludeAgentsMirrorKey = "GameStudioKit.IncludeAgentsMirror";
         private const string RegisterHooksKey = "GameStudioKit.RegisterHooks";
-        private const string PackageNotFoundMessage = "GameStudioKit package folder not found. Install the package through the Package Manager (git URL), not by copying it into Assets.";
+        private const string PackageNotFoundMessage = "GameStudioKit's studio source folder was not found. Install the package through the Package Manager (git URL), or import the .unitypackage from the GitHub release (it installs into Assets/GameStudioKit with a StudioSource folder).";
         private const string OverwriteDialogTitle = "Overwrite your changes?";
         private const string OverwriteDialogMessage = "Files you modified or deleted in .claude/ will be replaced by the package versions. This cannot be undone without version control.";
         private const string NextStepMessage = "Start the studio from the repository root with 'claude --agent producer' (or just 'claude' when the producer is the default agent) and run /studio-start.";
@@ -60,7 +60,7 @@ namespace GameStudioKit.Editor.Windows
 
         private void OnGUI()
         {
-            PackageInfo package = FindPackage();
+            StudioPackage package = StudioPackage.Find();
 
             if (package == null)
             {
@@ -78,9 +78,10 @@ namespace GameStudioKit.Editor.Windows
         #endregion
 
         #region Drawing
-        private void DrawHeader(PackageInfo package)
+        private void DrawHeader(StudioPackage package)
         {
-            EditorGUILayout.LabelField("GameStudioKit", package.version, EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("GameStudioKit", package.FromPackageManager ? package.Version : $"{package.Version} (Assets copy)",
+                EditorStyles.boldLabel);
             EditorGUILayout.LabelField("Unity project", GetUnityProjectRoot());
 
             using (new EditorGUILayout.HorizontalScope())
@@ -151,7 +152,7 @@ namespace GameStudioKit.Editor.Windows
             EditorGUILayout.EndScrollView();
         }
 
-        private void DrawButtons(PackageInfo package)
+        private void DrawButtons(StudioPackage package)
         {
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -185,7 +186,7 @@ namespace GameStudioKit.Editor.Windows
             _plan = null;
             _error = null;
 
-            StudioInstaller installer = CreateInstaller(FindPackage());
+            StudioInstaller installer = CreateInstaller(StudioPackage.Find());
 
             if (installer == null)
                 return;
@@ -200,7 +201,7 @@ namespace GameStudioKit.Editor.Windows
             }
         }
 
-        private void Install(PackageInfo package)
+        private void Install(StudioPackage package)
         {
             if (_overwriteModified && _plan.Count(InstallActionKind.Overwrite) > 0 &&
                 !EditorUtility.DisplayDialog(OverwriteDialogTitle, OverwriteDialogMessage, "Overwrite", "Cancel"))
@@ -211,7 +212,7 @@ namespace GameStudioKit.Editor.Windows
             installer.Apply(_plan);
 
             _log.Clear();
-            _log.Add($"Installed GameStudioKit {package.version}: {_plan.Count(InstallActionKind.Create)} created, " +
+            _log.Add($"Installed GameStudioKit {package.Version}: {_plan.Count(InstallActionKind.Create)} created, " +
                      $"{_plan.Count(InstallActionKind.Update) + _plan.Count(InstallActionKind.Overwrite)} updated, " +
                      $"{_plan.Count(InstallActionKind.Delete)} removed, {_plan.Count(InstallActionKind.Skip)} kept.");
             _log.Add(NextStepMessage);
@@ -237,19 +238,16 @@ namespace GameStudioKit.Editor.Windows
         #endregion
 
         #region Utilities
-        private StudioInstaller CreateInstaller(PackageInfo package)
+        private StudioInstaller CreateInstaller(StudioPackage package)
         {
             if (package == null)
                 return null;
 
-            string source = Path.Combine(package.resolvedPath, StudioLayout.SourceFolderName);
-            InstallOptions options = new InstallOptions(_includeAgentsMirror, _overwriteModified, package.version,
+            InstallOptions options = new InstallOptions(_includeAgentsMirror, _overwriteModified, package.Version,
                 _registerHooks, _defaultAgent);
 
-            return new StudioInstaller(source, _repositoryRoot, options);
+            return new StudioInstaller(package.SourceRoot, _repositoryRoot, options);
         }
-
-        private static PackageInfo FindPackage() => PackageInfo.FindForAssembly(typeof(StudioSetupWindow).Assembly);
 
         private static string GetUnityProjectRoot() => Directory.GetParent(Application.dataPath)?.FullName;
         #endregion

@@ -255,6 +255,15 @@ of Studio chooses per project. This supersedes the "Done" rows of §10 and §12.
 | CoreGameTemplate | Depends on GameStudioKit through the git URL and ships with the studio installed at its repository root (`.claude/`, `.agents/`, `Studio/` seed with the Unity project prefilled, hooks registered, producer not the default agent). Its own skills in `core-game-template/.claude/skills` are untouched |
 | Release | Branch `claude/happy-brown-kjwnoo`; the Head of Studio merges to `main`, tags `GameStudioKit-1.0.0` and publishes the release |
 
-## 16. Open questions
+## 16. `.unitypackage` distribution (1.0.0)
+
+| Topic | Decision |
+|---|---|
+| Layout | Installs into `Assets/GameStudioKit/`; `Studio~` → `StudioSource/`, `Installer~/install-studio.sh` → `Installer/`; Tests, Documentation and the package skill are left out |
+| Finding the source | Studio Setup asks the Package Manager first, then `CompilationPipeline` for the `GameStudioKit.Editor` asmdef path; `StudioLayout.FindSourceRoot` accepts `Studio~` or `StudioSource`. `.meta` files in the source are never installed |
+| GUIDs | Existing `.meta` files are kept; generated ones use an MD5 of the target path, so every build gives the same GUIDs and an update overwrites in place |
+| Build | `python3 Installer~/build_unitypackage.py <output-folder>`, attached to the GitHub release by the Head of Studio |
+
+## 17. Open questions
 
 - After 1.0.0: findings from real Claude Code sessions on CoreGameTemplate (see ROADMAP).

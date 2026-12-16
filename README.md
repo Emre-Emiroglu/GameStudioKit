@@ -48,6 +48,12 @@ Install via UPM with git URL
 
 To install a specific version, append its tag, e.g. `https://github.com/Emre-Emiroglu/GameStudioKit.git#GameStudioKit-1.0.0`.
 
+Or download `GameStudioKit-<version>.unitypackage` from the [Releases](https://github.com/Emre-Emiroglu/GameStudioKit/releases)
+page and import it via *Assets → Import Package → Custom Package…*. It installs into `Assets/GameStudioKit/`; the
+studio files the installer copies are in `StudioSource/` there, because Unity does not import folders ending with `~`.
+The package's own agent skill (`Skills~/unity-game-studio-kit`) is not included; copy it from this repository if you
+want it. To update, import the newer `.unitypackage` over it and run *Studio Setup* again.
+
 Requirements: Unity 6000.2 or newer, [Claude Code](https://code.claude.com/docs) for the agents.
 
 ## Usage
@@ -108,7 +114,8 @@ Generation providers are set up by you (accounts, plans and keys are never store
 ElevenLabs' hosted MCP servers (`claude mcp add --transport http …`, sign in with `/mcp`) and the Unity AI
 Generators package. Without any of them the studio makes placeholders locally.
 
-Without the Unity Editor, run the same installer from a shell (bash 3.2+, Git Bash on Windows):
+Without the Unity Editor, run the same installer from a shell (bash 3.2+, Git Bash on Windows; in an `Assets/`
+copy the script is `Assets/GameStudioKit/Installer/install-studio.sh`):
 
 ```bash
 bash <path-to-package>/Installer~/install-studio.sh --dry-run

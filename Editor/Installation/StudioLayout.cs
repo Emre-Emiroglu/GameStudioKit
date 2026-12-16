@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.IO;
+using System.Text.RegularExpressions;
 
 namespace GameStudioKit.Editor.Installation
 {
@@ -11,11 +13,21 @@ namespace GameStudioKit.Editor.Installation
         #region Constants
         /// <summary>Folder inside the package that holds everything the installer copies.</summary>
         public const string SourceFolderName = "Studio~";
+        /// <summary>
+        /// The same folder in the <c>.unitypackage</c> build, which installs the package under <c>Assets/</c>: Unity
+        /// does not import folders ending with '~', so there it is named without one.
+        /// </summary>
+        public const string AssetsSourceFolderName = "StudioSource";
+        /// <summary>Package manifest file name.</summary>
+        public const string PackageManifestName = "package.json";
         /// <summary>Files whose name starts with this prefix document the package folders and are never installed.</summary>
         public const string InternalFilePrefix = "_";
         #endregion
 
         #region ReadonlyFields
+        private static readonly Regex VersionPattern =
+            new Regex("\"version\"\\s*:\\s*\"([^\"]+)\"", RegexOptions.Compiled);
+
         private static readonly LayoutRule[] Rules =
         {
             new LayoutRule("agents", ".claude/agents", InstallCategory.Managed, false),
@@ -36,6 +48,39 @@ namespace GameStudioKit.Editor.Installation
         #endregion
 
         #region Executes
+        /// <summary>
+        /// The studio source folder of a package root: <see cref="SourceFolderName"/> (Package Manager install) or
+        /// <see cref="AssetsSourceFolderName"/> (<c>.unitypackage</c> install); null when neither exists.
+        /// </summary>
+        public static string FindSourceRoot(string packageRoot)
+        {
+            if (string.IsNullOrEmpty(packageRoot))
+                return null;
+
+            foreach (string name in new[] { SourceFolderName, AssetsSourceFolderName })
+            {
+                string folder = Path.Combine(packageRoot, name);
+
+                if (Directory.Exists(folder))
+                    return folder;
+            }
+
+            return null;
+        }
+
+        /// <summary>The <c>version</c> of the package root's <c>package.json</c>; null when it cannot be read.</summary>
+        public static string ReadPackageVersion(string packageRoot)
+        {
+            string path = string.IsNullOrEmpty(packageRoot) ? null : Path.Combine(packageRoot, PackageManifestName);
+
+            if (path == null || !File.Exists(path))
+                return null;
+
+            Match match = VersionPattern.Match(File.ReadAllText(path));
+
+            return match.Success ? match.Groups[1].Value : null;
+        }
+
         /// <summary>Joins relative path parts with '/' and drops empty parts.</summary>
         public static string Join(string left, string right)
         {
