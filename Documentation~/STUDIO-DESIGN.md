@@ -264,7 +264,7 @@ of Studio chooses per project. This supersedes the "Done" rows of §10 and §12.
 | GUIDs | Existing `.meta` files are kept; generated ones use an MD5 of the target path, so every build gives the same GUIDs and an update overwrites in place |
 | Build | `python3 Installer~/build_unitypackage.py <output-folder>`, attached to the GitHub release by the Head of Studio |
 
-## 17. Studio Floor (unreleased)
+## 17. Studio Floor (1.1.0)
 
 | Topic | Decision |
 |---|---|
@@ -279,7 +279,8 @@ of Studio chooses per project. This supersedes the "Done" rows of §10 and §12.
 | Order | Async events can arrive out of order: late events never wake a finished agent or ended session, and a permission prompt ignores tool starts within 1.5 s |
 | Assignments | `SubagentStart` has no brief, so it is matched to the caller's `Agent` call by agent name, oldest first. Two simultaneous delegations to the same agent can swap |
 | Ageing | Working becomes idle after 30 minutes without any event in the session; sessions leave after 8 hours |
-| Not verified yet | A real Claude Code session (payloads follow the hooks reference) |
+| Verified | Claude desktop app on Windows: session, prompt, tool and turn events reach the log (2026-12-23) |
+| Not verified yet | Hand-offs between agents and permission prompts in a real session; the terminal, macOS and Linux (payloads follow the hooks reference) |
 
 ## 18. Open questions
 

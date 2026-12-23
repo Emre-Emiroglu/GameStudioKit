@@ -1,4 +1,4 @@
-## [Unreleased]
+## [1.1.0] - 2026-12-23
 
 ### Added
 - **Studio Floor** (*Tools → GameStudioKit → Studio Floor*): live floor plan with one room per department and one desk per agent — who works, on what and for whom, who waits for the Head of Studio, and the latest events. Read-only
