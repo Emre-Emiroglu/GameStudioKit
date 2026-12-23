@@ -34,6 +34,7 @@ namespace GameStudioKit.Editor.Live
         private readonly Dictionary<string, Session> _sessions = new Dictionary<string, Session>(StringComparer.Ordinal);
         private readonly HashSet<string> _ended = new HashSet<string>(StringComparer.Ordinal);
         private readonly List<LiveFeedEntry> _feed = new List<LiveFeedEntry>();
+        private readonly List<LiveHandoff> _handoffs = new List<LiveHandoff>();
         #endregion
 
         #region Getters
@@ -118,6 +119,17 @@ namespace GameStudioKit.Editor.Live
             Agents.Where(agent => StateOf(agent, now) == LiveAgentState.Waiting).OrderBy(agent => agent.WaitingSince).ToList();
         #endregion
 
+        #region Handoffs
+        /// <summary>Work handed over since the last call, oldest first.</summary>
+        public List<LiveHandoff> TakeHandoffs()
+        {
+            List<LiveHandoff> taken = new List<LiveHandoff>(_handoffs);
+            _handoffs.Clear();
+
+            return taken;
+        }
+        #endregion
+
         #region Utilities
         private void ApplyTo(Session session, LiveAgent agent, LiveEvent liveEvent)
         {
@@ -165,6 +177,10 @@ namespace GameStudioKit.Editor.Live
                     agent.Finished = true;
                     Set(agent, LiveAgentState.Idle, "Handed back");
                     Log(liveEvent, agent.Name, "Handed back", agent.State);
+
+                    if (agent.DelegatedBy.Length > 0)
+                        HandOver(liveEvent.Time, agent.Name, agent.DelegatedBy);
+
                     break;
                 case "Stop":
                     Set(agent, LiveAgentState.Idle, "Finished its turn, your move");
@@ -219,19 +235,19 @@ namespace GameStudioKit.Editor.Live
             Log(liveEvent, agent.Name, activity, agent.State);
         }
 
-        private static void Delegate(Session session, LiveAgent parent, LiveEvent liveEvent)
+        private void Delegate(Session session, LiveAgent parent, LiveEvent liveEvent)
         {
             Delegation delegation = new Delegation(liveEvent.Target, parent.Name, liveEvent.Detail, liveEvent.Ids, liveEvent.Time);
             LiveAgent early = session.Agents.Values.FirstOrDefault(agent => agent.Name == liveEvent.Target && !agent.IsMain &&
                 !agent.Assigned && (agent.Started - liveEvent.Time).Duration() < OutOfOrderWindow);
 
             if (early != null)
-                Assign(early, delegation);
+                Assign(early, delegation, liveEvent.Time);
             else
                 session.Pending.Add(delegation);
         }
 
-        private static void AssignPending(Session session, LiveAgent agent, DateTime time)
+        private void AssignPending(Session session, LiveAgent agent, DateTime time)
         {
             session.Pending.RemoveAll(delegation => time - delegation.Time > DelegationTimeout);
 
@@ -243,16 +259,28 @@ namespace GameStudioKit.Editor.Live
             if (index < 0)
                 return;
 
-            Assign(agent, session.Pending[index]);
+            Assign(agent, session.Pending[index], time);
             session.Pending.RemoveAt(index);
         }
 
-        private static void Assign(LiveAgent agent, Delegation delegation)
+        private void Assign(LiveAgent agent, Delegation delegation, DateTime time)
         {
             agent.Assigned = true;
             agent.DelegatedBy = delegation.By;
             agent.Assignment = delegation.Description;
             agent.Ids = delegation.Ids;
+            HandOver(time, delegation.By, agent.Name);
+        }
+
+        private void HandOver(DateTime time, string from, string to)
+        {
+            if (from == to)
+                return;
+
+            _handoffs.Add(new LiveHandoff(time, from, to));
+
+            if (_handoffs.Count > FeedLimit)
+                _handoffs.RemoveAt(0);
         }
 
         private static LiveAgent FindOrAdd(Session session, LiveEvent liveEvent)

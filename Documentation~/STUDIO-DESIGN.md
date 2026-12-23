@@ -268,7 +268,11 @@ of Studio chooses per project. This supersedes the "Done" rows of §10 and §12.
 
 | Topic | Decision |
 |---|---|
-| Scope | First step of the virtual studio: a read-only live floor plan in the Editor. Characters and talking to the producer from the window come later |
+| Scope | First step of the virtual studio: a read-only live floor plan in the Editor. Talking to the producer from the window comes later |
+| Characters | 16×20 pixel sprites drawn in code: no image files, licences or import settings, and the same in the `.unitypackage`. Look from a hash of the agent name, shirt from the department, tie for the lead |
+| Walking | Acts out hand-offs: delegator → specialist, and back at hand-back. Only hand-offs younger than 10 s, at most three queued per agent. Paths use aisles, doors and corridors |
+| Celebration | A gate record whose first line under *Head of Studio decision* starts with "Approved"; gates that passed before the window opened are not celebrated |
+| Cost | 30 fps only while somebody walks or celebrates, about 10 fps while anyone is active, twice a second otherwise; *Animate* off removes the movement |
 | Data | The `live-event` hook command appends one JSON line per event; the window polls the file twice a second. No server, no tokens. Hooks run `async`, except the turn and session ends, which `claude -p` would otherwise cancel |
 | Log | `.claude/gamestudiokit/live/`, with its own `.gitignore`; a lock file keeps parallel hooks from overwriting each other; rotated at 1 MB, one old file kept |
 | Privacy | File paths, skill names, tool-call descriptions and ID-like words from briefs. Never prompts, contents, commands or output |

@@ -5,6 +5,7 @@ using System.Linq;
 using GameStudioKit.Editor.Documents;
 using GameStudioKit.Editor.Installation;
 using GameStudioKit.Editor.Live;
+using GameStudioKit.Editor.Windows.Floor;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
@@ -13,8 +14,8 @@ namespace GameStudioKit.Editor.Windows
 {
     /// <summary>
     /// Live floor plan of the studio (<c>Tools → GameStudioKit → Studio Floor</c>): one room per department, one desk
-    /// per agent, who works, who waits for the Head of Studio, and the latest events. Read-only: it shows what the
-    /// <c>live-event</c> hook logs and never talks to Claude Code.
+    /// per agent, who works, who waits for the Head of Studio, who hands work to whom, and the latest events.
+    /// Read-only: it shows what the <c>live-event</c> hook logs and never talks to Claude Code.
     /// </summary>
     public sealed class StudioFloorWindow : EditorWindow
     {
@@ -24,26 +25,20 @@ namespace GameStudioKit.Editor.Windows
         private const string DashboardMenuItem = "Tools/GameStudioKit/Studio Dashboard";
         private const string Name = "Studio Floor";
         private const string LiveCommand = "studio_hooks.py\\\" live-event";
-        private const string GuestsRoom = "Guests";
+        private const string AnimatePreference = "GameStudioKit.StudioFloor.Animate";
         private const float MinWidth = 420f;
         private const float MinHeight = 420f;
-        private const float RoomWidth = 260f;
-        private const float DeskWidth = 80f;
-        private const float DeskHeight = 70f;
-        private const float AvatarSize = 34f;
-        private const float RoomHeader = 22f;
         private const float Gap = 6f;
         private const float PanelHeight = 200f;
         private const float ButtonWidth = 80f;
         private const double PollSeconds = 0.5;
         private const double DocumentSeconds = 10;
-        private const int MaxColumns = 4;
+        private const double FrameSeconds = 1.0 / 30.0;
         private const string NotRegisteredMessage = "Live events are not registered in .claude/settings.json, so the floor stays empty. Open Studio Setup, keep \"Register studio hooks\" on, install, then restart Claude Code.";
         private const string NoEventsMessage = "No live events yet. Start Claude Code in the repository root ('claude --agent producer'); the hooks need Python 3 on the PATH.";
         #endregion
 
         #region StaticReadonlyFields
-        private static readonly Color WorkingColor = new Color(0.16f, 0.47f, 0.80f);
         private static readonly Color WaitingColor = new Color(0.98f, 0.72f, 0.16f);
         #endregion
 
@@ -53,6 +48,9 @@ namespace GameStudioKit.Editor.Windows
         private string _unityProjectRoot;
         private LiveEventLog _log;
         private StudioFloor _floor;
+        private FloorView _view;
+        private HashSet<string> _approvedGates;
+        private double _nextFrame;
         private StudioSnapshot _snapshot;
         private readonly Dictionary<string, WorkItem> _workItems = new Dictionary<string, WorkItem>(StringComparer.Ordinal);
         private bool _registered;
@@ -64,9 +62,6 @@ namespace GameStudioKit.Editor.Windows
         private Vector2 _detailScroll;
         private Vector2 _feedScroll;
         private GUIStyle _wrapped;
-        private GUIStyle _deskLabel;
-        private GUIStyle _initials;
-        private GUIStyle _badge;
         #endregion
 
         #region Core
@@ -83,9 +78,17 @@ namespace GameStudioKit.Editor.Windows
             _repositoryRoot = StudioPaths.FindRepositoryRoot(_unityProjectRoot);
             _log = new LiveEventLog(_repositoryRoot);
             _floor = new StudioFloor();
+            _view = new FloorView { Animate = EditorPrefs.GetBool(AnimatePreference, true) };
+            EditorApplication.update += OnEditorUpdate;
             _now = DateTime.UtcNow;
             ReadDocuments();
             Poll();
+        }
+
+        private void OnDisable()
+        {
+            EditorApplication.update -= OnEditorUpdate;
+            _view?.Dispose();
         }
 
         private void OnFocus()
@@ -100,7 +103,12 @@ namespace GameStudioKit.Editor.Windows
             double time = EditorApplication.timeSinceStartup;
 
             if (time < _nextPoll)
+            {
+                if (_view.Animate && _floor.Agents.Any(agent => _floor.StateOf(agent, _now) != LiveAgentState.Idle))
+                    Repaint();
+
                 return;
+            }
 
             _nextPoll = time + PollSeconds;
 
@@ -111,6 +119,16 @@ namespace GameStudioKit.Editor.Windows
             }
 
             Poll();
+            Repaint();
+        }
+
+        // Smooth frames only while somebody walks or the studio celebrates.
+        private void OnEditorUpdate()
+        {
+            if (!_view.IsMoving || EditorApplication.timeSinceStartup < _nextFrame)
+                return;
+
+            _nextFrame = EditorApplication.timeSinceStartup + FrameSeconds;
             Repaint();
         }
 
@@ -126,8 +144,10 @@ namespace GameStudioKit.Editor.Windows
             DrawWaiting();
 
             _roomScroll = EditorGUILayout.BeginScrollView(_roomScroll);
-            DrawRooms();
+            // Room for the vertical scroll bar, so its appearance does not change the layout.
+            _selected = _view.Draw(_floor, _now, position.width - 20f, _selected, IsModuleOff) ?? _selected;
             EditorGUILayout.EndScrollView();
+            _view.DrawCelebration(GUILayoutUtility.GetLastRect());
 
             using (new EditorGUILayout.HorizontalScope(GUILayout.Height(PanelHeight)))
             {
@@ -148,6 +168,15 @@ namespace GameStudioKit.Editor.Windows
 
                 if (GUILayout.Button("Setup…", EditorStyles.toolbarButton, GUILayout.Width(ButtonWidth)))
                     EditorApplication.ExecuteMenuItem(SetupMenuItem);
+
+                bool animate = GUILayout.Toggle(_view.Animate, new GUIContent("Animate", "Off: everyone stays at their desk and nothing moves"),
+                    EditorStyles.toolbarButton, GUILayout.Width(ButtonWidth));
+
+                if (animate != _view.Animate)
+                {
+                    _view.Animate = animate;
+                    EditorPrefs.SetBool(AnimatePreference, animate);
+                }
 
                 GUILayout.FlexibleSpace();
 
@@ -179,86 +208,6 @@ namespace GameStudioKit.Editor.Windows
                 if (GUI.Button(new Rect(row.xMax - ButtonWidth - 4f, row.y + 2f, ButtonWidth, row.height - 4f), "Show", EditorStyles.miniButton))
                     _selected = agent.Name;
             }
-        }
-
-        private void DrawRooms()
-        {
-            List<StudioDepartment> rooms = StudioRoster.Departments.ToList();
-            List<string> guests = _floor.Guests(_now);
-
-            if (guests.Count > 0)
-                rooms.Add(new StudioDepartment(GuestsRoom, guests.Select(guest => new StudioDesk(guest)).ToArray()));
-
-            // Room for the vertical scroll bar, so its appearance does not change the layout.
-            float width = position.width - 20f;
-            int columns = Mathf.Clamp(Mathf.FloorToInt((width - Gap) / (RoomWidth + Gap)), 1, MaxColumns);
-            float roomWidth = Mathf.Floor((width - Gap * (columns + 1)) / columns);
-            int desksPerRow = Mathf.Max(1, Mathf.FloorToInt((roomWidth - Gap) / DeskWidth));
-
-            for (int first = 0; first < rooms.Count; first += columns)
-            {
-                List<StudioDepartment> row = rooms.Skip(first).Take(columns).ToList();
-                int deskRows = row.Max(room => Mathf.CeilToInt(room.Desks.Count / (float)desksPerRow));
-                float height = RoomHeader + deskRows * DeskHeight + Gap;
-                Rect rect = GUILayoutUtility.GetRect(width, height + Gap);
-
-                for (int index = 0; index < row.Count; index++)
-                    DrawRoom(new Rect(rect.x + Gap + index * (roomWidth + Gap), rect.y + Gap, roomWidth, height), row[index], desksPerRow);
-            }
-        }
-
-        private void DrawRoom(Rect rect, StudioDepartment room, int desksPerRow)
-        {
-            GUI.Box(rect, GUIContent.none, EditorStyles.helpBox);
-            GUI.Label(new Rect(rect.x + Gap, rect.y + 3f, rect.width - Gap * 2f, 18f), room.Name, EditorStyles.boldLabel);
-
-            float deskWidth = (rect.width - Gap) / desksPerRow;
-
-            for (int index = 0; index < room.Desks.Count; index++)
-            {
-                Rect desk = new Rect(rect.x + Gap * 0.5f + index % desksPerRow * deskWidth,
-                    rect.y + RoomHeader + index / desksPerRow * DeskHeight, deskWidth, DeskHeight);
-                DrawDesk(desk, room.Desks[index]);
-            }
-        }
-
-        private void DrawDesk(Rect rect, StudioDesk desk)
-        {
-            List<LiveAgent> present = _floor.At(desk.Agent, _now);
-            LiveAgent agent = present.FirstOrDefault();
-            LiveAgentState state = agent == null ? LiveAgentState.Idle : _floor.StateOf(agent, _now);
-            int active = present.Count(instance => _floor.StateOf(instance, _now) != LiveAgentState.Idle);
-            bool isOff = agent == null && IsModuleOff(desk);
-
-            if (desk.Agent == _selected)
-                EditorGUI.DrawRect(new Rect(rect.x + 1f, rect.y, rect.width - 2f, rect.height - 2f), WithAlpha(WorkingColor, 0.22f));
-
-            Color previous = GUI.color;
-
-            if (isOff)
-                GUI.color = WithAlpha(previous, 0.4f);
-
-            Rect avatar = new Rect(Mathf.Round(rect.center.x - AvatarSize * 0.5f), rect.y + 4f, AvatarSize, AvatarSize);
-            EditorGUI.DrawRect(avatar, AvatarColor(state));
-            _initials.normal.textColor = state == LiveAgentState.Waiting ? Color.black : state == LiveAgentState.Working ? Color.white : EditorStyles.label.normal.textColor;
-            GUI.Label(avatar, Initials(desk.Agent), _initials);
-            GUI.Label(new Rect(rect.x, avatar.yMax + 1f, rect.width, 28f), desk.Agent.Replace('-', ' '), _deskLabel);
-            GUI.color = previous;
-
-            if (state != LiveAgentState.Idle)
-            {
-                Rect badge = new Rect(avatar.xMax - 7f, avatar.y - 3f, 20f, 14f);
-                EditorGUI.DrawRect(badge, new Color(0.12f, 0.12f, 0.12f));
-                GUI.Label(badge, state == LiveAgentState.Waiting ? "!" : WorkingDots(), _badge);
-            }
-
-            if (active > 1)
-                GUI.Label(new Rect(avatar.xMax + 2f, avatar.yMax - 14f, 24f, 14f), $"×{active}", EditorStyles.miniLabel);
-
-            string tooltip = isOff ? "Optional module, off in the Head of Studio profile" : agent == null ? "Not called yet" : agent.Activity;
-
-            if (GUI.Button(rect, new GUIContent(string.Empty, $"{desk.Agent}\n{tooltip}"), GUIStyle.none))
-                _selected = desk.Agent;
         }
 
         private void DrawDetail(float width)
@@ -329,7 +278,7 @@ namespace GameStudioKit.Editor.Windows
                     string mark = entry.State == LiveAgentState.Waiting ? "! " : string.Empty;
                     string text = $"{entry.Time.ToLocalTime():HH:mm:ss}  {mark}{entry.Agent}: {entry.Text}";
 
-                    if (GUILayout.Button(new GUIContent(text, text), EditorStyles.miniLabel, GUILayout.MaxWidth(width - 30f)))
+                    if (GUILayout.Button(new GUIContent(text, text), EditorStyles.miniLabel, GUILayout.MaxWidth(width - 48f)))
                         _selected = entry.Agent;
                 }
 
@@ -348,6 +297,9 @@ namespace GameStudioKit.Editor.Windows
             {
                 foreach (LiveEvent liveEvent in _log.ReadNew())
                     _floor.Apply(liveEvent);
+
+                foreach (LiveHandoff handoff in _floor.TakeHandoffs())
+                    _view.Add(handoff, _now);
 
                 _error = null;
             }
@@ -372,11 +324,22 @@ namespace GameStudioKit.Editor.Windows
                 AddWorkItems(_snapshot.Bugs.Bugs, BugDocument.RelativePath);
                 AddWorkItems(_snapshot.ArtAssets.Assets, AssetListDocument.ArtPath);
                 AddWorkItems(_snapshot.AudioAssets.Assets, AssetListDocument.AudioPath);
+                CelebrateNewGates();
             }
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
             {
                 // A document is being written: the next read, in a few seconds, gets it.
             }
+        }
+
+        private void CelebrateNewGates()
+        {
+            // The first read only learns which gates passed earlier.
+            string passed = _approvedGates == null ? null : _snapshot.ApprovedGates.FirstOrDefault(gate => !_approvedGates.Contains(gate));
+            _approvedGates = new HashSet<string>(_snapshot.ApprovedGates, StringComparer.Ordinal);
+
+            if (passed != null)
+                _view.Celebrate($"Gate passed: {passed}");
         }
 
         private void AddWorkItems(IEnumerable<StudioRecord> records, string path)
@@ -399,18 +362,8 @@ namespace GameStudioKit.Editor.Windows
                 EditorUtility.OpenWithDefaultApp(path);
         }
 
-        private void BuildStyles()
-        {
+        private void BuildStyles() =>
             _wrapped ??= new GUIStyle(EditorStyles.label) { wordWrap = true, richText = false };
-            _deskLabel ??= new GUIStyle(EditorStyles.miniLabel) { wordWrap = true, richText = false, alignment = TextAnchor.UpperCenter, padding = new RectOffset() };
-            _initials ??= new GUIStyle(EditorStyles.boldLabel) { alignment = TextAnchor.MiddleCenter, padding = new RectOffset() };
-
-            if (_badge != null)
-                return;
-
-            _badge = new GUIStyle(EditorStyles.miniBoldLabel) { alignment = TextAnchor.MiddleCenter, padding = new RectOffset() };
-            _badge.normal.textColor = Color.white;
-        }
 
         private string Ago(DateTime time)
         {
@@ -425,30 +378,8 @@ namespace GameStudioKit.Editor.Windows
             return span.TotalHours < 1 ? $"{(int)span.TotalMinutes} min ago" : $"{(int)span.TotalHours} h ago";
         }
 
-        private string WorkingDots() => new string('.', 1 + (int)(_now.Ticks / (TimeSpan.TicksPerSecond / 2) % 3));
-
         private static string StateLabel(LiveAgentState state) =>
             state == LiveAgentState.Waiting ? "Waiting for you" : state == LiveAgentState.Working ? "Working" : "Idle";
-
-        private static string Initials(string agent)
-        {
-            string[] parts = agent.Split(new[] { '-', ' ' }, StringSplitOptions.RemoveEmptyEntries);
-
-            return string.Concat(parts.Take(2).Select(part => part.Substring(0, part[0] == '2' || part[0] == '3' ? 2 : 1))).ToUpperInvariant();
-        }
-
-        private static Color AvatarColor(LiveAgentState state)
-        {
-            switch (state)
-            {
-                case LiveAgentState.Working:
-                    return WorkingColor;
-                case LiveAgentState.Waiting:
-                    return WaitingColor;
-                default:
-                    return EditorGUIUtility.isProSkin ? new Color(0.33f, 0.33f, 0.33f) : new Color(0.70f, 0.70f, 0.70f);
-            }
-        }
 
         private static Color WithAlpha(Color color, float alpha) => new Color(color.r, color.g, color.b, alpha);
         #endregion

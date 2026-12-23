@@ -70,8 +70,10 @@ Requirements: Unity 6000.2 or newer, [Claude Code](https://code.claude.com/docs)
 7. Follow progress in *Tools → GameStudioKit → Studio Dashboard*.
 
 ### Studio Floor
-Every agent has a desk in its department's room: blue with dots is working, amber with `!` waits for you, grey is
-idle, faded is an optional module that is off. Click a desk for its activity, assignment and backlog task. Sessions
+Every agent has a desk in its department's room. A blue bubble with dots means it is working, an amber `!` and a
+raised hand mean it waits for you, no bubble means idle, and an empty desk is an optional module that is off. An
+agent that delegates or hands back walks to its colleague with the papers, and a gate you approve is celebrated.
+*Animate* in the toolbar turns the movement off. Click a desk for its activity, assignment and backlog task. Sessions
 and agents that are not part of the studio appear in *Guests*.
 
 The window reads `.claude/gamestudiokit/live/events.jsonl`, which the studio hooks write (Python 3 needed). The log

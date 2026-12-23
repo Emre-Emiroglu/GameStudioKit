@@ -2,10 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using GameStudioKit.Editor.Documents;
 using GameStudioKit.Editor.Installation;
 using GameStudioKit.Editor.Live;
 using GameStudioKit.Editor.Windows;
+using GameStudioKit.Editor.Windows.Floor;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace GameStudioKit.Tests.EditMode
 {
@@ -175,6 +178,89 @@ namespace GameStudioKit.Tests.EditMode
                 Line(1, "SubagentStart", "a2", "writer"));
 
             CollectionAssert.AreEquivalent(new[] { StudioFloor.MainSessionName, "Explore" }, floor.Guests(At(2)));
+        }
+
+        [Test]
+        public void Handoffs_GoThere_AndBack_AndAreTakenOnce()
+        {
+            StudioFloor floor = Floor(
+                Line(1, "PreToolUse", agent: "producer", extra: ",\"tool\":\"Agent\",\"d\":\"Plan\",\"to\":\"qa-lead\""),
+                Line(1.2, "SubagentStart", "a1", "qa-lead"),
+                Line(9, "SubagentStop", "a1", "qa-lead"));
+
+            CollectionAssert.AreEqual(new[] { "producer>qa-lead", "qa-lead>producer" },
+                floor.TakeHandoffs().Select(handoff => $"{handoff.From}>{handoff.To}"));
+            Assert.IsEmpty(floor.TakeHandoffs());
+        }
+
+        [TestCase("- **Approved with concerns accepted** — 2026-12-23", true)]
+        [TestCase("Approved — 2026-12-23 — go", true)]
+        [TestCase("Rejected — 2026-12-23", false)]
+        [TestCase("<Approved | Approved with concerns accepted | Rejected> — <date>", false)]
+        [TestCase("", false)]
+        public void Gate_IsPassedOnlyByTheHeadOfStudio(string decision, bool expected) =>
+            Assert.AreEqual(expected, StudioSnapshot.IsApprovedGate("# Gate review: gdd\n## Recommendation\nApproved\n\n## Head of Studio decision\n\n" + decision + "\n"));
+
+        [TestCase(440f)]
+        [TestCase(900f)]
+        [TestCase(1600f)]
+        public void Paths_KeepOutOfOtherRooms(float width)
+        {
+            FloorLayout layout = new FloorLayout(StudioRoster.Departments, width);
+            string[] agents = StudioRoster.Departments.SelectMany(room => room.Desks).Select(desk => desk.Agent).ToArray();
+
+            foreach (string from in agents)
+            {
+                foreach (string to in agents.Where(agent => agent != from))
+                {
+                    layout.TryGetSeat(from, out FloorSeat start);
+                    layout.TryGetSeat(to, out FloorSeat end);
+                    List<Vector2> path = layout.FindPath(from, to);
+                    Assert.AreEqual(start.Position, path[0]);
+                    Assert.IsTrue(end.Rect.Contains(path[path.Count - 1]), $"{from} > {to}");
+
+                    for (int index = 1; index < path.Count; index++)
+                    {
+                        Vector2 middle = (path[index - 1] + path[index]) * 0.5f;
+                        Assert.IsTrue(Mathf.Approximately(path[index - 1].x, path[index].x) || Mathf.Approximately(path[index - 1].y, path[index].y));
+                        Assert.IsTrue(path[index].x >= 0f && path[index].x <= width, $"{from} > {to} leaves the floor");
+                        FloorRoom crossed = layout.Rooms.FirstOrDefault(room => room != start.Room && room != end.Room && room.Rect.Contains(middle));
+                        Assert.IsNull(crossed, $"{from} > {to} crosses {crossed?.Department.Name}");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void Walk_CarriesThere_ReturnsEmptyHanded()
+        {
+            Vector2[] path = { Vector2.zero, new Vector2(100f, 0f), new Vector2(100f, 160f) };
+
+            Assert.IsTrue(FloorWalk.Sample(path, 0.1f).IsCarrying);
+            Assert.AreEqual(path[2], FloorWalk.Sample(path, 1.2f).Position);
+            FloorWalkStep back = FloorWalk.Sample(path, 1.8f);
+            Assert.IsFalse(back.IsCarrying);
+            Assert.AreEqual(Vector2.down, back.Direction);
+            Assert.IsTrue(FloorWalk.Sample(path, 10f).IsDone);
+            Assert.AreEqual(path[0], FloorWalk.Sample(path, 10f).Position);
+        }
+
+        [Test]
+        public void Characters_AreCompleteInEveryPose()
+        {
+            foreach (CharacterPose pose in Enum.GetValues(typeof(CharacterPose)))
+            {
+                foreach (CharacterFacing facing in Enum.GetValues(typeof(CharacterFacing)))
+                {
+                    for (int hair = 0; hair < 4; hair++)
+                    {
+                        char[][] rows = PixelCharacter.Draw(hair, true, pose, facing);
+                        Assert.AreEqual(PixelCharacter.Height, rows.Length);
+                        Assert.IsTrue(rows.All(row => row.Length == PixelCharacter.Width && row.All(pixel => "HSETtRPB.".IndexOf(pixel) >= 0)));
+                        Assert.AreEqual(facing != CharacterFacing.Back, rows.Any(row => row.Contains('E')));
+                    }
+                }
+            }
         }
 
         [TestCase("")]

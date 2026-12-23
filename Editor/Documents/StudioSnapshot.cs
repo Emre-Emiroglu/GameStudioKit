@@ -22,6 +22,7 @@ namespace GameStudioKit.Editor.Documents
         public const string GatesPath = "Studio/Production/gates";
         /// <summary>Staging folder relative to a Unity project.</summary>
         public const string StagingPath = "Assets/_Studio/Staging";
+        private const string DecisionHeading = "Head of Studio decision";
         #endregion
 
         #region StaticReadonlyFields
@@ -49,6 +50,7 @@ namespace GameStudioKit.Editor.Documents
         private readonly AssetListDocument _artAssets;
         private readonly AssetListDocument _audioAssets;
         private readonly List<string> _gates;
+        private readonly List<string> _approvedGates;
         private readonly List<string> _stagedWithoutProvenance;
         #endregion
 
@@ -79,6 +81,8 @@ namespace GameStudioKit.Editor.Documents
         public AssetListDocument AudioAssets => _audioAssets;
         /// <summary>Gate record file names (without extension), sorted.</summary>
         public IReadOnlyList<string> Gates => _gates;
+        /// <summary>Gate records whose decision by the Head of Studio is an approval.</summary>
+        public IReadOnlyList<string> ApprovedGates => _approvedGates;
         /// <summary>Asset IDs that have a staging folder but no provenance line (or no asset-list entry).</summary>
         public IReadOnlyList<string> StagedWithoutProvenance => _stagedWithoutProvenance;
         #endregion
@@ -96,6 +100,7 @@ namespace GameStudioKit.Editor.Documents
             _artAssets = AssetListDocument.Parse(Read(AssetListDocument.ArtPath));
             _audioAssets = AssetListDocument.Parse(Read(AssetListDocument.AudioPath));
             _gates = ListGates();
+            _approvedGates = _gates.Where(gate => IsApprovedGate(Read($"{GatesPath}/{gate}.md"))).ToList();
             _stagedWithoutProvenance = FindStagedWithoutProvenance(unityProjectRoots);
         }
         #endregion
@@ -110,6 +115,19 @@ namespace GameStudioKit.Editor.Documents
 
         /// <summary>A profile value by dotted key (<c>approvals.commits</c>); empty when missing.</summary>
         public string Profile(string key) => _profile.TryGetValue(key, out string value) ? value : string.Empty;
+
+        /// <summary>
+        /// True when the first line under <c>## Head of Studio decision</c> of a gate record starts with
+        /// "Approved" (with or without accepted concerns).
+        /// </summary>
+        public static bool IsApprovedGate(string text)
+        {
+            string decision = MarkdownText.Lines(text ?? string.Empty)
+                .SkipWhile(line => !(line.StartsWith("#", StringComparison.Ordinal) && line.IndexOf(DecisionHeading, StringComparison.OrdinalIgnoreCase) >= 0))
+                .Skip(1).FirstOrDefault(line => !string.IsNullOrWhiteSpace(line));
+
+            return decision != null && decision.TrimStart(' ', '-', '*', '_').StartsWith("Approved", StringComparison.OrdinalIgnoreCase);
+        }
 
         /// <summary>Absolute path of a repository-relative path.</summary>
         public string FullPath(string relativePath) => StudioPaths.ToAbsolute(_repositoryRoot, relativePath);

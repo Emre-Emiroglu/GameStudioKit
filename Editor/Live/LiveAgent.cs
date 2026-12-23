@@ -72,6 +72,36 @@ namespace GameStudioKit.Editor.Live
     }
 
     /// <summary>
+    /// Work going from one agent to another: a brief on its way to a specialist, or the result on its way back.
+    /// </summary>
+    public readonly struct LiveHandoff
+    {
+        #region ReadonlyFields
+        private readonly DateTime _time;
+        private readonly string _from;
+        private readonly string _to;
+        #endregion
+
+        #region Getters
+        /// <summary>When it happened (UTC).</summary>
+        public DateTime Time => _time;
+        /// <summary>Agent that hands over.</summary>
+        public string From => _from;
+        /// <summary>Agent that receives.</summary>
+        public string To => _to;
+        #endregion
+
+        #region Constructor
+        public LiveHandoff(DateTime time, string from, string to)
+        {
+            _time = time;
+            _from = from;
+            _to = to;
+        }
+        #endregion
+    }
+
+    /// <summary>
     /// One line of the event feed.
     /// </summary>
     public readonly struct LiveFeedEntry
