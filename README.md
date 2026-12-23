@@ -81,7 +81,9 @@ your running session (desktop app or terminal). After each turn the session wait
 hours; during a turn they wait until it ends. After turning the chat on, write once in Claude Code to connect.
 Messages go to the session you talk to, not to the agent itself: the producer decides who works on them. Permission
 prompts, gate approvals, paid generation, commits and pushes are still confirmed in Claude Code. While the chat is on,
-your messages and the session's replies are also kept in `.claude/gamestudiokit/live/chat.jsonl` (ignored by git).
+the conversation is also kept in `.claude/gamestudiokit/live/chat.jsonl` (ignored by git): what you write in Unity
+and in Claude Code, and the last answer of each turn. Pasted text is replaced by `[pasted text]`. The window shows
+the latest 40 messages of the session.
 
 The window reads `.claude/gamestudiokit/live/events.jsonl`, which the studio hooks write (Python 3 needed). The log
 stays on your machine and is ignored by git; the event log holds file paths and short descriptions, never prompts,

@@ -281,6 +281,7 @@ of Studio chooses per project. This supersedes the "Done" rows of §10 and §12.
 | Ageing | Working becomes idle after 30 minutes without any event in the session; sessions leave after 8 hours |
 | Chat transport | A `Stop` hook with `asyncRewake` waits for a file in the session's inbox and wakes the session with exit code 2. Chosen over starting `claude -p` from Unity (needs the CLI, has no permission prompts, a second session) and channels (research preview, needs a development flag). It reaches the session the Head of Studio already has open, in the desktop app too |
 | Chat safety | Off by default, per computer. The session is told that the message came through a file, so approvals, paid generation, commits, pushes and deletions are confirmed in Claude Code |
+| Chat log | Both sides of the main session, only while the chat is on. `UserPromptSubmit` does not say who wrote a prompt, so automated ones are recognised by their wrapper tags; a scheduled prompt without one shows up as "you". Pasted text is left out |
 | Chat limits | Delivered between turns only; one listener per session, replaced at every turn end, gone after 4 hours. If Claude Code is killed without `SessionEnd`, its listener can linger that long and take a message nobody answers |
 | Not verified yet | A real Claude Code session, including the wake-up (payloads and exit codes follow the hooks reference) |
 

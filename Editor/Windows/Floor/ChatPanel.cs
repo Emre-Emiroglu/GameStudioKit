@@ -20,7 +20,7 @@ namespace GameStudioKit.Editor.Windows.Floor
         private const float ButtonWidth = 64f;
         private const float DraftHeight = 48f;
         private const int ShownMessages = 40;
-        private const string OffMessage = "Write to your running Claude Code session from here. Messages and the session's replies pass through files in .claude/gamestudiokit/live on this computer (ignored by git). Permissions are still asked in Claude Code.";
+        private const string OffMessage = "Write to your running Claude Code session from here. While it is on, the conversation, also what you type in Claude Code, is kept in .claude/gamestudiokit/live on this computer (ignored by git). Permissions are still asked in Claude Code.";
         private const string NoSessionMessage = "No Claude Code session in this folder yet.";
         private const string ConnectedMessage = "Connected: takes your message at once.";
         private const string BusyMessage = "Busy: takes your message when its turn ends.";

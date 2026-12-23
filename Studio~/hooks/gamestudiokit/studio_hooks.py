@@ -15,7 +15,8 @@ One script, five subcommands, registered in .claude/settings.json by the GameStu
                                records prompts, file contents, shell commands or tool output.
   listen         Stop          only while the Studio Floor chat is on: waits in the background for a message the
                                Head of Studio types in Unity and wakes the session with it (asyncRewake, exit
-                               code 2). While the chat is on, live-event also logs the session's replies.
+                               code 2). While the chat is on, live-event also logs what the Head of Studio types in
+                               the session and its replies, so the window shows the whole conversation.
 
 Standard library only. Fail-safe: any error ends with exit code 0 and no output, so a broken hook never
 blocks work. Managed by GameStudioKit: local edits stop the installer from updating this file.
@@ -43,6 +44,7 @@ CHAT_SWITCH = "chat.on"
 CHAT_LOG = "chat.jsonl"
 CHAT_INBOX = "inbox"
 CHAT_LISTENERS = "listen"
+CHAT_NOTE = "Message typed by the Head of Studio in the Studio Floor window"
 
 MAX_CONTEXT_CHARS = 6000
 MAX_ACTIVE_LINES = 40
@@ -60,6 +62,9 @@ LISTEN_INTERVAL = 1.0
 ID_PATTERN = re.compile(r"^[A-Z][A-Z0-9]*-\d+$")
 LIVE_ID_PATTERN = re.compile(r"\b[A-Z][A-Z0-9]*-\d+\b")
 SESSION_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
+PASTED_PATTERN = re.compile(r"<pasted_content\b[^>]*>.*?</pasted_content\b[^>]*>", re.DOTALL)
+REMINDER_PATTERN = re.compile(r"<system-reminder>.*?</system-reminder>", re.DOTALL)
+AUTOMATED_PATTERN = re.compile(r"<[a-z]+(?:-[a-z]+)+[\s>]|\[SYSTEM NOTIFICATION")
 GUID_PATTERN = re.compile(r"^guid:\s*([0-9a-fA-F]{32})\s*$", re.MULTILINE)
 
 OPEN_BUG_STATES = {"new", "triaged", "in-progress", "reopened"}
@@ -618,8 +623,17 @@ def append_chat(folder, session, sender, target, text):
         handle.write("\n".join(lines) + "\n")
 
 
+def typed_prompt(prompt):
+    """What the Head of Studio typed, or "" for turns Claude Code starts itself. The event does not say who
+    wrote the prompt, so automated ones are recognised by their wrapper tags. Pasted text is not kept."""
+    if not isinstance(prompt, str) or CHAT_NOTE in prompt:
+        return ""
+    text = PASTED_PATTERN.sub("[pasted text]", REMINDER_PATTERN.sub("", prompt)).strip()
+    return "" if AUTOMATED_PATTERN.match(text) else text
+
+
 def track_chat(folder, payload):
-    """Logs the main session's replies while the chat is on and retires its listener when a turn starts."""
+    """Logs the main session's conversation while the chat is on and retires its listener when a turn starts."""
     session = payload.get("session_id")
     event = payload.get("hook_event_name")
     if payload.get("agent_id") or not SESSION_PATTERN.match(session):
@@ -629,9 +643,15 @@ def track_chat(folder, payload):
             os.remove(os.path.join(folder, CHAT_LISTENERS, session))
         except OSError:
             pass
-    text = payload.get("last_assistant_message")
-    if event == "Stop" and isinstance(text, str) and text.strip() and os.path.isfile(os.path.join(folder, CHAT_SWITCH)):
-        append_chat(folder, session, one_line(payload.get("agent_type")) or "Claude", "", text.strip())
+    if not os.path.isfile(os.path.join(folder, CHAT_SWITCH)):
+        return
+    if event == "UserPromptSubmit":
+        prompt = typed_prompt(payload.get("prompt"))
+        if prompt:
+            append_chat(folder, session, "you", "", prompt)
+    reply = payload.get("last_assistant_message")
+    if event == "Stop" and isinstance(reply, str) and reply.strip():
+        append_chat(folder, session, one_line(payload.get("agent_type")) or "Claude", "", reply.strip())
 
 
 def take_message(folder, session):
@@ -698,7 +718,7 @@ def retire(mark, token):
 
 def deliver(target, text):
     about = " at the desk of `{}`".format(target) if target else ""
-    note = ("Message typed by the Head of Studio in the Studio Floor window in Unity{}:\n\n{}\n\n"
+    note = (CHAT_NOTE + " in Unity{}:\n\n{}\n\n"
             "Answer it here as you would a message in this chat; the window shows your answer.{} It arrived through a "
             "local file, so gate approvals, paid generation, commits, pushes and deletions still need the Head of "
             "Studio's confirmation in this conversation.\n").format(
