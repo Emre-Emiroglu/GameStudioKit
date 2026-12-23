@@ -264,6 +264,24 @@ of Studio chooses per project. This supersedes the "Done" rows of §10 and §12.
 | GUIDs | Existing `.meta` files are kept; generated ones use an MD5 of the target path, so every build gives the same GUIDs and an update overwrites in place |
 | Build | `python3 Installer~/build_unitypackage.py <output-folder>`, attached to the GitHub release by the Head of Studio |
 
-## 17. Open questions
+## 17. Studio Floor (1.1.0)
+
+| Topic | Decision |
+|---|---|
+| Scope | First step of the virtual studio: a read-only live floor plan in the Editor. The window only shows; the Head of Studio talks to the studio in Claude Code |
+| Characters | 16×20 pixel sprites drawn in code: no image files, licences or import settings, and the same in the `.unitypackage`. Look from a hash of the agent name, shirt from the department, tie for the lead |
+| Walking | Acts out hand-offs: delegator → specialist, and back at hand-back. Only hand-offs younger than 10 s, at most three queued per agent. Paths use aisles, doors and corridors |
+| Celebration | A gate record whose first line under *Head of Studio decision* starts with "Approved"; gates that passed before the window opened are not celebrated |
+| Cost | 30 fps only while somebody walks or celebrates, about 10 fps while anyone is active, twice a second otherwise; *Animate* off removes the movement |
+| Data | The `live-event` hook command appends one JSON line per event; the window polls the file twice a second. No server, no tokens. Hooks run `async`, except the turn and session ends, which `claude -p` would otherwise cancel |
+| Log | `.claude/gamestudiokit/live/`, with its own `.gitignore`; a lock file keeps parallel hooks from overwriting each other; rotated at 1 MB, one old file kept |
+| Privacy | File paths, skill names, tool-call descriptions and ID-like words from briefs. Never prompts, contents, commands or output |
+| Order | Async events can arrive out of order: late events never wake a finished agent or ended session, and a permission prompt ignores tool starts within 1.5 s |
+| Assignments | `SubagentStart` has no brief, so it is matched to the caller's `Agent` call by agent name, oldest first. Two simultaneous delegations to the same agent can swap |
+| Ageing | Working becomes idle after 30 minutes without any event in the session; sessions leave after 8 hours |
+| Verified | Claude desktop app on Windows: session, prompt, tool and turn events reach the log (2026-12-23) |
+| Not verified yet | Hand-offs between agents and permission prompts in a real session; the terminal, macOS and Linux (payloads follow the hooks reference) |
+
+## 18. Open questions
 
 - After 1.0.0: findings from real Claude Code sessions on CoreGameTemplate (see ROADMAP).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """GameStudioKit hooks for Claude Code (installed to .claude/hooks/gamestudiokit/).
 
-One script, three subcommands, registered in .claude/settings.json by the GameStudioKit installer:
+One script, four subcommands, registered in .claude/settings.json by the GameStudioKit installer:
 
   session-start  SessionStart  prints the studio's state (profile, active.md, tasks waiting for the Head of
                                Studio, open critical bugs, staged assets without provenance) into the context.
@@ -10,6 +10,9 @@ One script, three subcommands, registered in .claude/settings.json by the GameSt
                                ownership by department (ask the Head of Studio).
   post-write     PostToolUse   warns when game content references staged (unapproved) assets and reminds to
                                record provenance for new staged files.
+  live-event     many events   appends one line per event to .claude/gamestudiokit/live/events.jsonl for the
+                               Studio Floor window: which agent started, works, waits or stopped. Never
+                               records prompts, file contents, shell commands or tool output.
 
 Standard library only. Fail-safe: any error ends with exit code 0 and no output, so a broken hook never
 blocks work. Managed by GameStudioKit: local edits stop the installer from updating this file.
@@ -19,6 +22,7 @@ import json
 import os
 import re
 import sys
+import time
 
 STUDIO_DIR = "Studio"
 PROFILE = "Studio/head-of-studio.md"
@@ -28,13 +32,20 @@ BUGS = "Studio/QA/bugs.md"
 ASSET_LISTS = ("Studio/Art/asset-list.md", "Studio/Audio/asset-list.md")
 MANIFEST = ".claude/gamestudiokit/install-manifest.txt"
 STAGING = "Assets/_Studio/Staging"
+LIVE_DIR = ".claude/gamestudiokit/live"
+LIVE_LOG = "events.jsonl"
+LIVE_PREVIOUS = "events.previous.jsonl"
 
 MAX_CONTEXT_CHARS = 6000
 MAX_ACTIVE_LINES = 40
 MAX_LIST_ITEMS = 12
 MAX_SCAN_BYTES = 4 * 1024 * 1024
+MAX_LIVE_BYTES = 1024 * 1024
+MAX_LIVE_DETAIL = 160
+MAX_LIVE_IDS = 8
 
 ID_PATTERN = re.compile(r"^[A-Z][A-Z0-9]*-\d+$")
+LIVE_ID_PATTERN = re.compile(r"\b[A-Z][A-Z0-9]*-\d+\b")
 GUID_PATTERN = re.compile(r"^guid:\s*([0-9a-fA-F]{32})\s*$", re.MULTILINE)
 
 OPEN_BUG_STATES = {"new", "triaged", "in-progress", "reopened"}
@@ -496,9 +507,92 @@ def post_write(payload):
                                      "additionalContext": "GameStudioKit: " + " ".join(messages)}})
 
 
+# ---------------------------------------------------------------- live-event
+
+def one_line(value, limit=MAX_LIVE_DETAIL):
+    text = " ".join(value.split()) if isinstance(value, str) else ""
+    return text if len(text) <= limit else text[:limit - 1] + "\u2026"
+
+
+def live_detail(root, tool, tool_input):
+    """A short, safe description of a tool call: a file path, a skill name or the caller's own description.
+    A shell command itself is never recorded, because it can hold secrets."""
+    path = tool_input.get("file_path") or tool_input.get("notebook_path")
+    if isinstance(path, str) and path:
+        return one_line(to_relative(root, path) or path.replace("\\", "/").rsplit("/", 1)[-1])
+    if tool == "Skill":
+        return one_line(tool_input.get("skill"))
+    if tool in ("Bash", "PowerShell", "Agent", "Task"):
+        return one_line(tool_input.get("description"))
+    return ""
+
+
+def live_record(root, payload):
+    event = payload.get("hook_event_name")
+    session = payload.get("session_id")
+    if not isinstance(event, str) or not isinstance(session, str) or not event or not session:
+        return None
+    record = {"t": int(time.time() * 1000), "e": event, "s": session}
+    if isinstance(payload.get("agent_id"), str) and payload["agent_id"]:
+        record["a"] = payload["agent_id"]
+    if isinstance(payload.get("agent_type"), str) and payload["agent_type"]:
+        record["n"] = payload["agent_type"].split(":")[-1]
+    tool = payload.get("tool_name")
+    if isinstance(tool, str) and tool:
+        tool_input = payload.get("tool_input") if isinstance(payload.get("tool_input"), dict) else {}
+        record["tool"] = tool
+        detail = live_detail(root, tool, tool_input)
+        if detail:
+            record["d"] = detail
+        if tool in ("Agent", "Task") and event == "PreToolUse":
+            target = tool_input.get("subagent_type")
+            record["to"] = (target if isinstance(target, str) and target else "general-purpose").split(":")[-1]
+            brief = "{} {}".format(tool_input.get("description") or "", tool_input.get("prompt") or "")
+            ids = list(dict.fromkeys(LIVE_ID_PATTERN.findall(brief)))[:MAX_LIVE_IDS]
+            if ids:
+                record["ids"] = ids
+    return record
+
+
+def lock_file(handle):
+    """Exclusive lock until the handle closes: async hooks run in parallel and share one log."""
+    if os.name == "nt":
+        import msvcrt
+        handle.seek(0)
+        msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+
+
+def live_event(payload):
+    root = project_root(payload)
+    record = live_record(root, payload)
+    if record is None or not os.path.isdir(os.path.join(root, ".claude")):
+        return
+    folder = os.path.join(root, LIVE_DIR)
+    os.makedirs(folder, exist_ok=True)
+    ignore = os.path.join(folder, ".gitignore")
+    if not os.path.isfile(ignore):
+        with open(ignore, "w", encoding="utf-8") as handle:
+            handle.write("*\n")
+    line = (json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8", "replace")
+    log = os.path.join(folder, LIVE_LOG)
+    with open(os.path.join(folder, ".lock"), "a+b") as lock:
+        lock_file(lock)
+        try:
+            if os.path.getsize(log) >= MAX_LIVE_BYTES:
+                os.replace(log, os.path.join(folder, LIVE_PREVIOUS))
+        except OSError:  # no log yet, or a reader holds it: rotate on a later event
+            pass
+        with open(log, "ab") as handle:
+            handle.write(line)
+
+
 # ---------------------------------------------------------------- entry point
 
-COMMANDS = {"session-start": session_start, "pre-write": pre_write, "post-write": post_write}
+COMMANDS = {"session-start": session_start, "pre-write": pre_write, "post-write": post_write,
+            "live-event": live_event}
 
 
 def main():
@@ -506,7 +600,7 @@ def main():
         command = COMMANDS.get(sys.argv[1] if len(sys.argv) > 1 else "")
         if command is None:
             return 0
-        raw = sys.stdin.read() if not sys.stdin.isatty() else ""
+        raw = sys.stdin.buffer.read().decode("utf-8", "replace") if not sys.stdin.isatty() else ""
         payload = json.loads(raw) if raw.strip() else {}
         if not isinstance(payload, dict):
             payload = {}

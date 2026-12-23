@@ -1,6 +1,6 @@
 # GameStudioKit Roadmap
 
-Ideas after **1.0.0** (full roster, hooks, dashboard, TaskManagement sync, CoreGameTemplate). Each
+Ideas after **1.1.0** (full roster, hooks, Studio Floor, dashboard, TaskManagement sync, CoreGameTemplate). Each
 phase is designed with the Head of Studio in Q&A form and recorded in `Documentation~/STUDIO-DESIGN.md`
 before it is written.
 
