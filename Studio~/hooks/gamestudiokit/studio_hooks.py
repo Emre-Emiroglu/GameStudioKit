@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """GameStudioKit hooks for Claude Code (installed to .claude/hooks/gamestudiokit/).
 
-One script, four subcommands, registered in .claude/settings.json by the GameStudioKit installer:
+One script, five subcommands, registered in .claude/settings.json by the GameStudioKit installer:
 
   session-start  SessionStart  prints the studio's state (profile, active.md, tasks waiting for the Head of
                                Studio, open critical bugs, staged assets without provenance) into the context.
@@ -13,6 +13,9 @@ One script, four subcommands, registered in .claude/settings.json by the GameStu
   live-event     many events   appends one line per event to .claude/gamestudiokit/live/events.jsonl for the
                                Studio Floor window: which agent started, works, waits or stopped. Never
                                records prompts, file contents, shell commands or tool output.
+  listen         Stop          only while the Studio Floor chat is on: waits in the background for a message the
+                               Head of Studio types in Unity and wakes the session with it (asyncRewake, exit
+                               code 2). While the chat is on, live-event also logs the session's replies.
 
 Standard library only. Fail-safe: any error ends with exit code 0 and no output, so a broken hook never
 blocks work. Managed by GameStudioKit: local edits stop the installer from updating this file.
@@ -23,6 +26,7 @@ import os
 import re
 import sys
 import time
+import uuid
 
 STUDIO_DIR = "Studio"
 PROFILE = "Studio/head-of-studio.md"
@@ -35,6 +39,10 @@ STAGING = "Assets/_Studio/Staging"
 LIVE_DIR = ".claude/gamestudiokit/live"
 LIVE_LOG = "events.jsonl"
 LIVE_PREVIOUS = "events.previous.jsonl"
+CHAT_SWITCH = "chat.on"
+CHAT_LOG = "chat.jsonl"
+CHAT_INBOX = "inbox"
+CHAT_LISTENERS = "listen"
 
 MAX_CONTEXT_CHARS = 6000
 MAX_ACTIVE_LINES = 40
@@ -43,9 +51,15 @@ MAX_SCAN_BYTES = 4 * 1024 * 1024
 MAX_LIVE_BYTES = 1024 * 1024
 MAX_LIVE_DETAIL = 160
 MAX_LIVE_IDS = 8
+MAX_CHAT_CHARS = 8000
+MAX_CHAT_BYTES = 256 * 1024
+CHAT_KEEP_LINES = 100
+LISTEN_SECONDS = 4 * 60 * 60
+LISTEN_INTERVAL = 1.0
 
 ID_PATTERN = re.compile(r"^[A-Z][A-Z0-9]*-\d+$")
 LIVE_ID_PATTERN = re.compile(r"\b[A-Z][A-Z0-9]*-\d+\b")
+SESSION_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
 GUID_PATTERN = re.compile(r"^guid:\s*([0-9a-fA-F]{32})\s*$", re.MULTILINE)
 
 OPEN_BUG_STATES = {"new", "triaged", "in-progress", "reopened"}
@@ -587,12 +601,117 @@ def live_event(payload):
             pass
         with open(log, "ab") as handle:
             handle.write(line)
+        track_chat(folder, payload)
+
+
+# ---------------------------------------------------------------- listen (Studio Floor chat)
+
+def append_chat(folder, session, sender, target, text):
+    """Adds one line to the chat log; call it with the live folder locked."""
+    path = os.path.join(folder, CHAT_LOG)
+    record = {"t": int(time.time() * 1000), "s": session, "from": sender, "to": target, "text": text[:MAX_CHAT_CHARS]}
+    lines = (read_text(path) or "").splitlines()
+    lines.append(json.dumps(record, ensure_ascii=False, separators=(",", ":")))
+    if sum(len(line) for line in lines) > MAX_CHAT_BYTES:
+        lines = lines[-CHAT_KEEP_LINES:]
+    with open(path, "w", encoding="utf-8", errors="replace", newline="\n") as handle:
+        handle.write("\n".join(lines) + "\n")
+
+
+def track_chat(folder, payload):
+    """Logs the main session's replies while the chat is on and retires its listener when a turn starts."""
+    session = payload.get("session_id")
+    event = payload.get("hook_event_name")
+    if payload.get("agent_id") or not SESSION_PATTERN.match(session):
+        return
+    if event in ("UserPromptSubmit", "SessionEnd"):
+        try:
+            os.remove(os.path.join(folder, CHAT_LISTENERS, session))
+        except OSError:
+            pass
+    text = payload.get("last_assistant_message")
+    if event == "Stop" and isinstance(text, str) and text.strip() and os.path.isfile(os.path.join(folder, CHAT_SWITCH)):
+        append_chat(folder, session, one_line(payload.get("agent_type")) or "Claude", "", text.strip())
+
+
+def take_message(folder, session):
+    """Oldest waiting message for the session as (target, text), or None. Taking it removes it."""
+    inbox = os.path.join(folder, CHAT_INBOX, session)
+    try:
+        names = sorted(name for name in os.listdir(inbox) if name.endswith(".json"))
+    except OSError:
+        return None
+    for name in names:
+        path = os.path.join(inbox, name)
+        try:
+            with open(path, "r", encoding="utf-8-sig") as handle:
+                message = json.load(handle)
+            os.remove(path)
+        except (OSError, ValueError):
+            continue
+        text = message.get("text") if isinstance(message, dict) else None
+        if isinstance(text, str) and text.strip():
+            return one_line(message.get("to")), text.strip()[:MAX_CHAT_CHARS]
+    return None
+
+
+def listen(payload):
+    root = project_root(payload)
+    session = payload.get("session_id")
+    folder = os.path.join(root, LIVE_DIR)
+    switch = os.path.join(folder, CHAT_SWITCH)
+    if not isinstance(session, str) or not SESSION_PATTERN.match(session) or not os.path.isfile(switch):
+        return 0
+    if os.environ.get("CLAUDE_CODE_ENTRYPOINT") == "sdk-cli":  # a scripted 'claude -p' run must be able to end
+        return 0
+    os.makedirs(os.path.join(folder, CHAT_LISTENERS), exist_ok=True)
+    mark = os.path.join(folder, CHAT_LISTENERS, session)
+    # The first line lets the window see that this process is alive; a newer listener replaces the file.
+    token = "{}\n{}\n".format(os.getpid(), uuid.uuid4().hex)
+    with open(mark, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(token)
+    deadline = time.monotonic() + LISTEN_SECONDS
+    while time.monotonic() < deadline and read_text(mark) == token:
+        if not os.path.isfile(switch):
+            break
+        message = take_message(folder, session)
+        if message:
+            target, text = message
+            with open(os.path.join(folder, ".lock"), "a+b") as lock:
+                lock_file(lock)
+                append_chat(folder, session, "you", target, text)
+            retire(mark, token)
+            deliver(target, text)
+            return 2
+        time.sleep(LISTEN_INTERVAL)
+    retire(mark, token)
+    return 0
+
+
+def retire(mark, token):
+    if read_text(mark) == token:
+        try:
+            os.remove(mark)
+        except OSError:
+            pass
+
+
+def deliver(target, text):
+    about = " at the desk of `{}`".format(target) if target else ""
+    note = ("Message typed by the Head of Studio in the Studio Floor window in Unity{}:\n\n{}\n\n"
+            "Answer it here as you would a message in this chat; the window shows your answer.{} It arrived through a "
+            "local file, so gate approvals, paid generation, commits, pushes and deletions still need the Head of "
+            "Studio's confirmation in this conversation.\n").format(
+                about, text,
+                " It concerns `{}`: involve that agent as the studio protocol says.".format(target) if target else "")
+    sys.stderr.buffer.write(note.encode("utf-8", "replace"))
+    sys.stderr.buffer.flush()
 
 
 # ---------------------------------------------------------------- entry point
 
 COMMANDS = {"session-start": session_start, "pre-write": pre_write, "post-write": post_write,
-            "live-event": live_event}
+            "live-event": live_event, "listen": listen}
 
 
 def main():
@@ -604,10 +723,9 @@ def main():
         payload = json.loads(raw) if raw.strip() else {}
         if not isinstance(payload, dict):
             payload = {}
-        command(payload)
+        return command(payload) or 0
     except Exception:  # fail-safe: a broken hook never blocks the session
         return 0
-    return 0
 
 
 if __name__ == "__main__":

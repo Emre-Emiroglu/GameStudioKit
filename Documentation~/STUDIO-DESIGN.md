@@ -268,7 +268,7 @@ of Studio chooses per project. This supersedes the "Done" rows of §10 and §12.
 
 | Topic | Decision |
 |---|---|
-| Scope | First step of the virtual studio: a read-only live floor plan in the Editor. Talking to the producer from the window comes later |
+| Scope | First step of the virtual studio: a read-only live floor plan in the Editor. The chat is the last step |
 | Characters | 16×20 pixel sprites drawn in code: no image files, licences or import settings, and the same in the `.unitypackage`. Look from a hash of the agent name, shirt from the department, tie for the lead |
 | Walking | Acts out hand-offs: delegator → specialist, and back at hand-back. Only hand-offs younger than 10 s, at most three queued per agent. Paths use aisles, doors and corridors |
 | Celebration | A gate record whose first line under *Head of Studio decision* starts with "Approved"; gates that passed before the window opened are not celebrated |
@@ -279,7 +279,10 @@ of Studio chooses per project. This supersedes the "Done" rows of §10 and §12.
 | Order | Async events can arrive out of order: late events never wake a finished agent or ended session, and a permission prompt ignores tool starts within 1.5 s |
 | Assignments | `SubagentStart` has no brief, so it is matched to the caller's `Agent` call by agent name, oldest first. Two simultaneous delegations to the same agent can swap |
 | Ageing | Working becomes idle after 30 minutes without any event in the session; sessions leave after 8 hours |
-| Not verified yet | A real Claude Code session (payloads follow the hooks reference) |
+| Chat transport | A `Stop` hook with `asyncRewake` waits for a file in the session's inbox and wakes the session with exit code 2. Chosen over starting `claude -p` from Unity (needs the CLI, has no permission prompts, a second session) and channels (research preview, needs a development flag). It reaches the session the Head of Studio already has open, in the desktop app too |
+| Chat safety | Off by default, per computer. The session is told that the message came through a file, so approvals, paid generation, commits, pushes and deletions are confirmed in Claude Code |
+| Chat limits | Delivered between turns only; one listener per session, replaced at every turn end, gone after 4 hours. If Claude Code is killed without `SessionEnd`, its listener can linger that long and take a message nobody answers |
+| Not verified yet | A real Claude Code session, including the wake-up (payloads and exit codes follow the hooks reference) |
 
 ## 18. Open questions
 

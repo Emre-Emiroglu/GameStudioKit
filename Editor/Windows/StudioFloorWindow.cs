@@ -15,7 +15,7 @@ namespace GameStudioKit.Editor.Windows
     /// <summary>
     /// Live floor plan of the studio (<c>Tools → GameStudioKit → Studio Floor</c>): one room per department, one desk
     /// per agent, who works, who waits for the Head of Studio, who hands work to whom, and the latest events.
-    /// Read-only: it shows what the <c>live-event</c> hook logs and never talks to Claude Code.
+    /// It shows what the <c>live-event</c> hook logs; the chat tab writes to a running session when it is turned on.
     /// </summary>
     public sealed class StudioFloorWindow : EditorWindow
     {
@@ -29,26 +29,30 @@ namespace GameStudioKit.Editor.Windows
         private const float MinWidth = 420f;
         private const float MinHeight = 420f;
         private const float Gap = 6f;
-        private const float PanelHeight = 200f;
+        private const float PanelHeight = 240f;
         private const float ButtonWidth = 80f;
         private const double PollSeconds = 0.5;
         private const double DocumentSeconds = 10;
         private const double FrameSeconds = 1.0 / 30.0;
         private const string NotRegisteredMessage = "Live events are not registered in .claude/settings.json, so the floor stays empty. Open Studio Setup, keep \"Register studio hooks\" on, install, then restart Claude Code.";
-        private const string NoEventsMessage = "No live events yet. Start Claude Code in the repository root ('claude --agent producer'); the hooks need Python 3 on the PATH.";
+        private const string NoEventsMessage = "No live events yet. Start a Claude Code session in the repository root (desktop app or terminal); the hooks need Python 3 on the PATH.";
         #endregion
 
         #region StaticReadonlyFields
+        private static readonly string[] Tabs = { "Events", "Chat" };
         private static readonly Color WaitingColor = new Color(0.98f, 0.72f, 0.16f);
         #endregion
 
         #region Fields
         [SerializeField] private string _selected = "producer";
+        [SerializeField] private string _draft = string.Empty;
+        [SerializeField] private int _tab;
         private string _repositoryRoot;
         private string _unityProjectRoot;
         private LiveEventLog _log;
         private StudioFloor _floor;
         private FloorView _view;
+        private ChatPanel _chat;
         private HashSet<string> _approvedGates;
         private double _nextFrame;
         private StudioSnapshot _snapshot;
@@ -79,6 +83,7 @@ namespace GameStudioKit.Editor.Windows
             _log = new LiveEventLog(_repositoryRoot);
             _floor = new StudioFloor();
             _view = new FloorView { Animate = EditorPrefs.GetBool(AnimatePreference, true) };
+            _chat = new ChatPanel(_repositoryRoot) { Draft = _draft };
             EditorApplication.update += OnEditorUpdate;
             _now = DateTime.UtcNow;
             ReadDocuments();
@@ -153,7 +158,7 @@ namespace GameStudioKit.Editor.Windows
             {
                 float half = Mathf.Floor(position.width * 0.5f) - Gap;
                 DrawDetail(half);
-                DrawFeed(half);
+                DrawSide(half);
             }
         }
         #endregion
@@ -265,25 +270,42 @@ namespace GameStudioKit.Editor.Windows
             EditorGUILayout.Space(6f);
         }
 
-        private void DrawFeed(float width)
+        private void DrawSide(float width)
         {
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox, GUILayout.Width(width), GUILayout.ExpandHeight(true)))
             {
-                GUILayout.Label("Latest events", EditorStyles.boldLabel);
-                _feedScroll = EditorGUILayout.BeginScrollView(_feedScroll);
+                _tab = GUILayout.Toolbar(_tab, Tabs, EditorStyles.miniButton);
 
-                for (int index = _floor.Feed.Count - 1; index >= 0; index--)
+                if (_tab == 0)
                 {
-                    LiveFeedEntry entry = _floor.Feed[index];
-                    string mark = entry.State == LiveAgentState.Waiting ? "! " : string.Empty;
-                    string text = $"{entry.Time.ToLocalTime():HH:mm:ss}  {mark}{entry.Agent}: {entry.Text}";
+                    DrawFeed(width);
 
-                    if (GUILayout.Button(new GUIContent(text, text), EditorStyles.miniLabel, GUILayout.MaxWidth(width - 48f)))
-                        _selected = entry.Agent;
+                    return;
                 }
 
-                EditorGUILayout.EndScrollView();
+                string notice = _chat.Draw(_selected);
+                _draft = _chat.Draft;
+
+                if (notice != null)
+                    ShowNotification(new GUIContent(notice));
             }
+        }
+
+        private void DrawFeed(float width)
+        {
+            _feedScroll = EditorGUILayout.BeginScrollView(_feedScroll);
+
+            for (int index = _floor.Feed.Count - 1; index >= 0; index--)
+            {
+                LiveFeedEntry entry = _floor.Feed[index];
+                string mark = entry.State == LiveAgentState.Waiting ? "! " : string.Empty;
+                string text = $"{entry.Time.ToLocalTime():HH:mm:ss}  {mark}{entry.Agent}: {entry.Text}";
+
+                if (GUILayout.Button(new GUIContent(text, text), EditorStyles.miniLabel, GUILayout.MaxWidth(width - 48f)))
+                    _selected = entry.Agent;
+            }
+
+            EditorGUILayout.EndScrollView();
         }
         #endregion
 
@@ -300,6 +322,8 @@ namespace GameStudioKit.Editor.Windows
 
                 foreach (LiveHandoff handoff in _floor.TakeHandoffs())
                     _view.Add(handoff, _now);
+
+                _chat.Poll(_floor, _now);
 
                 _error = null;
             }
