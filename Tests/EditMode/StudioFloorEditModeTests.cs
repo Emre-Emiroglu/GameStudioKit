@@ -263,51 +263,6 @@ namespace GameStudioKit.Tests.EditMode
             }
         }
 
-        [Test]
-        public void Chat_SendsToTheInbox_AndReadsReplies()
-        {
-            string root = Path.Combine(Path.GetTempPath(), "GameStudioKit-" + Guid.NewGuid().ToString("N"));
-            string folder = StudioPaths.ToAbsolute(root, LiveEventLog.FolderPath);
-
-            try
-            {
-                StudioChat chat = new StudioChat(root);
-                Assert.IsFalse(chat.IsEnabled);
-                chat.SetEnabled(true);
-                Assert.IsTrue(chat.IsEnabled);
-                Assert.AreEqual("*\n", File.ReadAllText(Path.Combine(folder, ".gitignore")));
-
-                chat.Send("s1", "qa-lead", "  Çok \"iyi\"\ndevam  ");
-                Assert.AreEqual(1, chat.PendingCount("s1"));
-                Assert.AreEqual(0, chat.PendingCount("s2"));
-                JsonObject sent = (JsonObject)SimpleJson.Parse(File.ReadAllText(Directory.GetFiles(Path.Combine(folder, "inbox", "s1")).Single()));
-                Assert.IsTrue(sent.TryGet("text", out object text));
-                Assert.AreEqual("Çok \"iyi\"\ndevam", text);
-
-                Assert.IsFalse(chat.IsListening("s1"));
-                Assert.IsFalse(chat.Refresh());
-                File.WriteAllText(Path.Combine(folder, "chat.jsonl"), $"{{\"t\":{Start},\"s\":\"s1\",\"from\":\"producer\",\"to\":\"\",\"text\":\"Tamam\"}}\nbroken\n");
-                Assert.IsTrue(chat.Refresh());
-                Assert.IsFalse(chat.Refresh());
-                Assert.AreEqual("Tamam", chat.Messages.Single().Text);
-
-                chat.SetEnabled(false);
-                Assert.IsFalse(chat.IsEnabled);
-                Assert.AreEqual(0, chat.PendingCount("s1"));
-            }
-            finally
-            {
-                Directory.Delete(root, true);
-            }
-        }
-
-        [Test]
-        public void Chat_ClipboardNamesTheDesk()
-        {
-            Assert.AreEqual("For qa-lead: Test it", ChatPanel.Compose("qa-lead", " Test it "));
-            Assert.AreEqual("Hello", ChatPanel.Compose("", "Hello"));
-        }
-
         [TestCase("")]
         [TestCase("not json")]
         [TestCase("[]")]

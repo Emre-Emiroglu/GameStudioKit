@@ -3,8 +3,6 @@
 ### Added
 - **Studio Floor** (*Tools → GameStudioKit → Studio Floor*): live floor plan with one room per department and one desk per agent — who works, on what and for whom, who waits for the Head of Studio, and the latest events. Read-only
 - Studio Floor characters, drawn in code (no image files): every agent has its own look, types while it works and raises a hand when it waits for you; whoever delegates or hands back carries the work to the colleague's desk; a gate you approve is celebrated. *Animate* in the toolbar turns the movement off
-- Studio Floor chat (off until you turn it on in the *Chat* tab): write to your running Claude Code session from Unity, in general or about the selected desk, and read the conversation, including what you type in Claude Code. Works with the desktop app and the terminal. *Copy* prepares the message for pasting without the chat
-- `listen` hook: while the chat is on, waits between turns for a message and wakes the session with it (`asyncRewake`)
 - `live-event` hook: appends agent and tool events to `.claude/gamestudiokit/live/events.jsonl` (ignored by git, about 2 MB at most). It records names, file paths, skill names, short descriptions and task IDs, never prompts, file contents, shell commands or tool output
 - EditMode tests for the live log, the floor's state rules and the roster
 
