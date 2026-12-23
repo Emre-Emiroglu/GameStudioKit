@@ -1,3 +1,19 @@
+## [Unreleased]
+
+### Added
+- **Studio Floor** (*Tools → GameStudioKit → Studio Floor*): live floor plan with one room per department and one desk per agent — who works, on what and for whom, who waits for the Head of Studio, and the latest events. Read-only
+- `live-event` hook: appends agent and tool events to `.claude/gamestudiokit/live/events.jsonl` (ignored by git, about 2 MB at most). It records names, file paths, skill names, short descriptions and task IDs, never prompts, file contents, shell commands or tool output
+- EditMode tests for the live log, the floor's state rules and the roster
+
+### Changed
+- Hooks are registered for 13 events (was 3). Install again with Studio Setup and restart Claude Code to get them. Claude Code older than 2.1.335 does not know `Interrupt`: it shows a settings warning and skips that entry
+
+### Fixed
+- Hooks read their input as UTF-8 on Windows, so paths with non-ASCII characters are matched correctly
+
+### Removed
+- N/A
+
 ## [1.0.0] - 2026-12-16
 
 ### Added

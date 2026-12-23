@@ -28,6 +28,8 @@ generation, soft launch and live ops — the way a real studio does, with your a
   waiting for your check, critical bugs, staged assets without provenance); writes to the package cache are
   blocked, and protected files, `.meta` GUID changes and studio documents outside an agent's department ask
   you first. Registered in `.claude/settings.json` next to your own settings.
+* **Studio Floor** (*Tools → GameStudioKit → Studio Floor*): a live floor plan of the departments — which agent
+  works, on what, and who waits for your permission or answer.
 * **Studio Dashboard** (*Tools → GameStudioKit → Studio Dashboard*): phase and next step, what waits for
   you (tasks to check, blocked tasks, urgent bugs, staged assets), milestone progress, ready tasks, bugs,
   assets and documents — read from `Studio/`, with buttons that open a document at the right line or copy
@@ -66,6 +68,16 @@ Requirements: Unity 6000.2 or newer, [Claude Code](https://code.claude.com/docs)
    (`Skills~/` folders, e.g. every `com.emreemiroglu.*` package) into `.claude/skills`.
 6. Start the studio from the repository root with `claude --agent producer` and run `/studio-start`.
 7. Follow progress in *Tools → GameStudioKit → Studio Dashboard*.
+
+### Studio Floor
+Every agent has a desk in its department's room: blue with dots is working, amber with `!` waits for you, grey is
+idle, faded is an optional module that is off. Click a desk for its activity, assignment and backlog task. Sessions
+and agents that are not part of the studio appear in *Guests*.
+
+The window reads `.claude/gamestudiokit/live/events.jsonl`, which the studio hooks write (Python 3 needed). The log
+stays on your machine and is ignored by git; it holds file paths and short descriptions, never prompts, file
+contents, shell commands or tool output. After updating GameStudioKit, install again with *Studio Setup* and restart
+Claude Code. The floor shows sessions started in this repository folder; sessions in a git worktree log there.
 
 ### Studio Dashboard and TaskManagement
 The dashboard reads `Studio/` whenever it gets focus. **Open** opens a document at the task's or bug's line

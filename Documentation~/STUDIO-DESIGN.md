@@ -264,6 +264,19 @@ of Studio chooses per project. This supersedes the "Done" rows of §10 and §12.
 | GUIDs | Existing `.meta` files are kept; generated ones use an MD5 of the target path, so every build gives the same GUIDs and an update overwrites in place |
 | Build | `python3 Installer~/build_unitypackage.py <output-folder>`, attached to the GitHub release by the Head of Studio |
 
-## 17. Open questions
+## 17. Studio Floor (unreleased)
+
+| Topic | Decision |
+|---|---|
+| Scope | First step of the virtual studio: a read-only live floor plan in the Editor. Characters and talking to the producer from the window come later |
+| Data | The `live-event` hook command appends one JSON line per event; the window polls the file twice a second. No server, no tokens. Hooks run `async`, except the turn and session ends, which `claude -p` would otherwise cancel |
+| Log | `.claude/gamestudiokit/live/`, with its own `.gitignore`; a lock file keeps parallel hooks from overwriting each other; rotated at 1 MB, one old file kept |
+| Privacy | File paths, skill names, tool-call descriptions and ID-like words from briefs. Never prompts, contents, commands or output |
+| Order | Async events can arrive out of order: late events never wake a finished agent or ended session, and a permission prompt ignores tool starts within 1.5 s |
+| Assignments | `SubagentStart` has no brief, so it is matched to the caller's `Agent` call by agent name, oldest first. Two simultaneous delegations to the same agent can swap |
+| Ageing | Working becomes idle after 30 minutes without any event in the session; sessions leave after 8 hours |
+| Not verified yet | A real Claude Code session (payloads follow the hooks reference) |
+
+## 18. Open questions
 
 - After 1.0.0: findings from real Claude Code sessions on CoreGameTemplate (see ROADMAP).
